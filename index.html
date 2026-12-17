@@ -1,265 +1,2298 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BATVISION | Smart Cricket Analytics</title>
-<style>
-:root{
- --bg:#07111f;--panel:#101e30;--panel2:#14263b;
- --cyan:#20d9f5;--blue:#168bff;--gold:#ffc857;
- --text:#f2f7ff;--muted:#91a6bd;--line:#263b52;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
-font-family:Arial,sans-serif}
-header{padding:18px 6%;display:flex;justify-content:space-between;
-align-items:center;border-bottom:1px solid var(--line);position:sticky;
-top:0;background:#07111fee;z-index:10;backdrop-filter:blur(15px)}
-.logo{font-size:23px;font-weight:900;letter-spacing:2px}
-.logo span{color:var(--cyan)}
-nav{display:flex;gap:18px;flex-wrap:wrap}
-nav a{color:var(--muted);text-decoration:none;font-size:13px}
-nav a:hover{color:var(--cyan)}
-.hero{padding:75px 6% 55px;background:
-radial-gradient(ellipse at 80% 30%,#123d5c 0%,transparent 48%)}
-.eyebrow{color:var(--cyan);letter-spacing:3px;font-size:12px;font-weight:bold}
-h1{font-size:clamp(40px,7vw,76px);margin:18px 0;line-height:1.02}
-h1 span{color:var(--cyan)}
-.hero p{color:var(--muted);max-width:620px;line-height:1.7}
-.btn{border:0;border-radius:9px;padding:13px 20px;background:var(--cyan);
-color:#06111d;font-weight:bold;cursor:pointer}
-.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
-.btn.secondary{background:var(--panel2);color:var(--text);
-border:1px solid var(--line)}
-main{padding:20px 6% 70px}
-.section{margin:35px 0}
-.section-title{font-size:25px;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{background:linear-gradient(145deg,var(--panel),#0c1929);
-border:1px solid var(--line);border-radius:16px;padding:21px}
-.card h3{margin-top:0}
-.muted{color:var(--muted);font-size:13px;line-height:1.6}
-.stat{font-size:34px;font-weight:900;color:var(--cyan);margin:10px 0}
-label{display:block;color:var(--muted);font-size:13px;margin:13px 0 7px}
-input,select{width:100%;padding:13px;background:#091626;
-border:1px solid var(--line);border-radius:8px;color:white}
-input:focus,select:focus{outline:1px solid var(--cyan)}
-form button{margin-top:18px;width:100%}
-.pill{display:inline-block;padding:6px 10px;border-radius:20px;
-background:#103b4b;color:var(--cyan);font-size:11px;font-weight:bold}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:13px 9px;border-bottom:1px solid var(--line)}
-th{color:var(--cyan)}
-.rank{color:var(--gold);font-weight:bold}
-.hidden{display:none!important}
-.result-link{word-break:break-all;color:var(--cyan);font-size:12px}
-footer{text-align:center;padding:30px;color:var(--muted);
-border-top:1px solid var(--line);font-size:12px}
-.notice{padding:13px;background:#102b3a;border-radius:9px;
-color:#a9eafa;font-size:12px;line-height:1.6;margin-top:15px}
-.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
-.player-row{display:flex;justify-content:space-between;align-items:center;
-gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-@media(max-width:600px){
- header{align-items:flex-start;gap:12px;flex-direction:column}
- nav{gap:12px}
- .hero{padding-top:50px}
-}
-</style>
+
+    <!-- ==========================================
+         BATVISION | SMART CRICKET ANALYSIS SYSTEM
+         Main HTML Document
+    =========================================== -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#07111f">
+    <meta name="author" content="BATVISION Project Team">
+
+    <meta name="description"
+          content="BATVISION is a smart cricket batting performance analysis platform exploring shot intensity, player performance, sensor technology and competition analytics.">
+
+    <meta name="keywords"
+          content="BATVISION, smart cricket bat, cricket analytics, ESP32, MPU6050, batting performance">
+
+    <title>BATVISION | The Science Behind Every Shot</title>
+
+    <!-- ==========================================
+         EXTERNAL LIBRARIES
+    =========================================== -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/animations.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
+    <link rel="stylesheet" href="./css/responsive.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 </head>
+
 <body>
 
-<header>
- <div class="logo">BAT<span>VISION</span></div>
- <nav>
-  <a href="#home">Home</a>
-  <a href="#register">Register</a>
-  <a href="#dashboard">Dashboard</a>
-  <a href="#leaderboard">Leaderboard</a>
- </nav>
-</header>
+    <!-- ==========================================
+         ACCESSIBILITY AND PAGE PROGRESS
+    =========================================== -->
 
-<section class="hero" id="home">
- <div class="eyebrow">SMART CRICKET PERFORMANCE SYSTEM</div>
- <h1>PLAY THE SHOT.<br><span>OWN THE DATA.</span></h1>
- <p>Welcome to BATVISION — a smart cricket bat performance analysis experience.
- Track your shots, explore your performance and compete on the leaderboard.</p>
- <a href="#register"><button class="btn">REGISTER TO PLAY →</button></a>
- <div class="grid" style="margin-top:45px;max-width:750px">
-  <div class="card"><div class="muted">STUDENT ATTEMPTS</div><div class="stat">01</div><div class="muted">Ball per student</div></div>
-  <div class="card"><div class="muted">PARENT ATTEMPTS</div><div class="stat">03</div><div class="muted">Balls per parent</div></div>
-  <div class="card"><div class="muted">PERFORMANCE</div><div class="stat">LIVE</div><div class="muted">Shot-by-shot tracking (demo)</div></div>
- </div>
-</section>
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
 
-<main>
-<section class="section" id="register">
- <div class="section-title">01 / Player Registration</div>
- <div class="grid">
-  <div class="card">
-   <h3>Join BATVISION</h3>
-   <p class="muted">Enter your details to create your player profile.</p>
-   <form id="registerForm">
-    <label>Player name</label>
-    <input id="playerName" required maxlength="40" placeholder="Enter full name">
-    <label>Participant category</label>
-    <select id="category">
-     <option value="student">Student — 1 ball</option>
-     <option value="parent">Parent — 3 balls</option>
-    </select>
-    <label>Class / Group (optional)</label>
-    <input id="group" maxlength="30" placeholder="Example: Class 9">
-    <button class="btn">CREATE PLAYER PROFILE</button>
-   </form>
-   <div id="registrationMessage" class="notice hidden"></div>
-  </div>
-  <div class="card">
-   <h3>How it works</h3>
-   <div class="player-row"><span>01. Register</span><span class="pill">PROFILE</span></div>
-   <div class="player-row"><span>02. Take your shots</span><span class="pill">PLAY</span></div>
-   <div class="player-row"><span>03. Record performance</span><span class="pill">ANALYSE</span></div>
-   <div class="player-row"><span>04. Check rankings</span><span class="pill">COMPETE</span></div>
-   <div class="notice">Students and parents have separate leaderboards. Your profile link is unique to your registration.</div>
-  </div>
- </div>
-</section>
+    <div id="scroll-progress" aria-hidden="true"></div>
 
-<section class="section" id="dashboard">
- <div class="section-title">02 / Performance Dashboard</div>
- <div class="grid">
-  <div class="card"><div class="muted">REGISTERED PLAYERS</div><div class="stat" id="totalPlayers">0</div></div>
-  <div class="card"><div class="muted">SHOTS RECORDED</div><div class="stat" id="totalShots">0</div></div>
-  <div class="card"><div class="muted">DEVICE CONNECTION</div><div class="stat" style="font-size:23px" id="deviceStatus">OFFLINE</div><div class="muted">ESP32 not connected</div></div>
- </div>
- <div class="card" style="margin-top:16px">
-  <h3>Demo shot recorder</h3>
-  <p class="muted">Select a player and record a sample shot to test the website. These are simulated values, not actual sensor measurements.</p>
-  <label>Active player</label>
-  <select id="activePlayer"><option value="">Select player</option></select>
-  <label>Impact intensity (demo score, 0–100)</label>
-  <input type="number" id="impact" min="0" max="100" value="75">
-  <label>Contact zone (demo)</label>
-  <select id="zone">
-   <option>Middle</option><option>Top</option><option>Bottom</option><option>Unknown</option>
-  </select>
-  <button class="btn" onclick="recordShot()">RECORD DEMO SHOT</button>
-  <div id="shotMessage" class="notice hidden"></div>
- </div>
-</section>
+    <!-- ==========================================
+         LOADING SCREEN
+    =========================================== -->
 
-<section class="section" id="leaderboard">
- <div class="section-title">03 / Leaderboards</div>
- <div class="tabs">
-  <button class="btn" onclick="showBoard('student')">🎓 STUDENTS</button>
-  <button class="btn secondary" onclick="showBoard('parent')">👨‍👩‍👧 PARENTS</button>
- </div>
- <div class="card">
-  <h3 id="boardTitle">Student Leaderboard</h3>
-  <p class="muted">Ranked by highest recorded score. Each category has its own leaderboard.</p>
-  <div style="overflow-x:auto">
-   <table>
-    <thead><tr><th>Rank</th><th>Player</th><th>Shots</th><th>Average</th><th>Best</th></tr></thead>
-    <tbody id="leaderRows"></tbody>
-   </table>
-  </div>
- </div>
-</section>
+    <div id="loading-screen" role="status" aria-live="polite">
 
-<section class="section" id="players">
- <div class="section-title">04 / Player Records</div>
- <div class="card">
-  <p class="muted">Open a player's individual results link. Share it with the player to view their record on another device only after a backend is connected; browser demo records remain on this device.</p>
-  <div id="playerRecords"></div>
- </div>
-</section>
-</main>
+        <div class="loader-content">
 
-<footer>BATVISION © 2026 | SMART CRICKET PERFORMANCE ANALYSIS<br>Demo version — sensor and cloud database integration pending.</footer>
+            <div class="loader-emblem">
+                <span>BV</span>
+            </div>
 
-<script>
-const KEY="batvision_demo_v1";
-let players=JSON.parse(localStorage.getItem(KEY)||"[]");
-let currentBoard="student";
+            <div class="loader-logo">
+                BAT<span>VISION</span>
+            </div>
 
-function save(){
- localStorage.setItem(KEY,JSON.stringify(players));
- render();
-}
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- })[c]);
-}
-function id(){
- return "BV-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
-}
-document.getElementById("registerForm").addEventListener("submit",e=>{
- e.preventDefault();
- const name=document.getElementById("playerName").value.trim();
- const category=document.getElementById("category").value;
- const group=document.getElementById("group").value.trim();
- if(!name)return;
- const player={
-  id:id(),name,category,group,
-  balls:category==="student"?1:3,
-  shots:[],created:new Date().toISOString()
- };
- players.push(player);
- save();
- const box=document.getElementById("registrationMessage");
- box.classList.remove("hidden");
- box.innerHTML="<b>Profile created!</b><br>"+escapeHTML(name)+
-  " has been registered for "+player.balls+" ball(s).<br>Player ID: "+player.id+
-  "<br><span class='muted'>This is a demo profile. Cloud QR sharing will be enabled after backend setup.</span>";
- e.target.reset();
-});
-function recordShot(){
- const idValue=document.getElementById("activePlayer").value;
- const p=players.find(x=>x.id===idValue);
- const score=Number(document.getElementById("impact").value);
- const zone=document.getElementById("zone").value;
- const box=document.getElementById("shotMessage");
- box.classList.remove("hidden");
- if(!p){box.textContent="Please select a player.";return;}
- if(p.shots.length>=p.balls){box.textContent="This player has used all their balls.";return;}
- if(!Number.isFinite(score)||score<0||score>100){box.textContent="Enter a score from 0 to 100.";return;}
- p.shots.push({score,zone,time:new Date().toISOString()});
- save();
- box.textContent="Demo shot recorded for "+p.name+". "+p.shots.length+" of "+p.balls+" balls used.";
-}
-function showBoard(category){
- currentBoard=category;
- render();
-}
-function render(){
- document.getElementById("totalPlayers").textContent=players.length;
- document.getElementById("totalShots").textContent=players.reduce((n,p)=>n+p.shots.length,0);
- const select=document.getElementById("activePlayer");
- const old=select.value;
- select.innerHTML='<option value="">Select player</option>'+players.map(p=>
-  '<option value="'+p.id+'">'+escapeHTML(p.name)+' ('+p.category+')</option>'
- ).join("");
- if(players.some(p=>p.id===old))select.value=old;
- document.getElementById("boardTitle").textContent=
-  currentBoard==="student"?"🎓 Student Leaderboard":"👨‍👩‍👧 Parent Leaderboard";
- const ranked=players.filter(p=>p.category===currentBoard).map(p=>{
-  const scores=p.shots.map(s=>s.score);
-  return {...p,avg:scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0,
-  best:scores.length?Math.max(...scores):0};
- }).sort((a,b)=>b.avg-a.avg||b.best-a.best);
- document.getElementById("leaderRows").innerHTML=ranked.length?ranked.map((p,i)=>
-  '<tr><td class="rank">'+(i+1)+'</td><td>'+escapeHTML(p.name)+'</td><td>'+
-  p.shots.length+'/'+p.balls+'</td><td>'+p.avg.toFixed(1)+'</td><td>'+p.best+'</td></tr>'
- ).join(""):'<tr><td colspan="5">No players registered yet.</td></tr>';
- document.getElementById("playerRecords").innerHTML=players.length?players.map(p=>
-  '<div class="player-row"><div><b>'+escapeHTML(p.name)+'</b><div class="muted">'+
-  p.category+' · '+p.shots.length+'/'+p.balls+' balls used</div></div>'+
-  '<span class="pill">'+p.id+'</span></div>'
- ).join(""):'<p class="muted">No player records yet.</p>';
-}
-render();
-</script>
+            <p class="loader-caption">
+                THE SCIENCE BEHIND EVERY SHOT
+            </p>
+
+            <div class="loader-spinner"></div>
+
+            <p class="loader-message">
+                Initialising performance arena...
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         SITE HEADER
+    =========================================== -->
+
+    <header class="main-header" id="site-header">
+
+        <nav class="navbar" aria-label="Main navigation">
+
+            <a href="#home" class="brand" aria-label="BATVISION home">
+
+                <span class="brand-icon">🏏</span>
+
+                <span class="brand-name">
+                    BAT<span>VISION</span>
+                </span>
+
+            </a>
+
+            <button
+                class="mobile-menu-btn"
+                id="mobile-menu-btn"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="nav-links">
+
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </button>
+
+            <div class="nav-links" id="nav-links">
+
+                <a href="#home" class="nav-link active">HOME</a>
+                <a href="#technology" class="nav-link">TECHNOLOGY</a>
+                <a href="#register" class="nav-link">PLAYER ENTRY</a>
+                <a href="#leaderboards" class="nav-link">LEADERBOARD</a>
+                <a href="#analytics" class="nav-link">ANALYTICS</a>
+
+            </div>
+
+            <div class="nav-actions">
+
+                <div class="connection-pill">
+                    <span class="connection-dot"></span>
+                    <span>DEMO MODE</span>
+                </div>
+
+                <a href="#admin" class="nav-admin-btn">
+                    CONTROL CENTRE ↗
+                </a>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+    <!-- ==========================================
+         MAIN WEBSITE CONTENT
+    =========================================== -->
+
+    <main id="main-content">
+
+        <!-- ======================================
+             HERO SECTION
+        ======================================= -->
+
+        <section id="home" class="hero-section">
+
+            <div class="hero-background">
+
+                <div class="hero-grid"></div>
+                <div class="hero-glow hero-glow-one"></div>
+                <div class="hero-glow hero-glow-two"></div>
+
+                <div class="hero-orbit hero-orbit-one"></div>
+                <div class="hero-orbit hero-orbit-two"></div>
+
+            </div>
+
+            <div class="hero-container">
+
+                <div class="hero-content">
+
+                    <div class="hero-tag">
+                        <span class="live-dot"></span>
+                        SMART CRICKET PERFORMANCE SYSTEM
+                    </div>
+
+                    <p class="hero-pretitle">
+                        WHERE SPORT MEETS SCIENCE
+                    </p>
+
+                    <h1 class="hero-title">
+
+                        THE SCIENCE
+
+                        <br>
+
+                        BEHIND EVERY
+
+                        <br>
+
+                        <span class="gradient-text">
+                            SHOT.
+                        </span>
+
+                    </h1>
+
+                    <p class="hero-description">
+
+                        Cricket is more than a game of timing.
+                        It is a combination of movement, precision,
+                        acceleration and technique.
+
+                        BATVISION explores the science behind
+                        every batting performance.
+
+                    </p>
+
+                    <div class="hero-actions">
+
+                        <a href="#register" class="primary-btn">
+                            ENTER THE ARENA
+                            <span>→</span>
+                        </a>
+
+                        <a href="#technology" class="secondary-btn">
+                            DISCOVER THE TECHNOLOGY
+                        </a>
+
+                    </div>
+
+                    <div class="hero-trust-line">
+
+                        <span>⚡</span>
+
+                        <p>
+                            A SMART SPORTS TECHNOLOGY INNOVATION
+                        </p>
+
+                    </div>
+
+                    <div class="hero-stats">
+
+                        <div class="hero-stat">
+
+                            <strong>01</strong>
+
+                            <span>
+                                STUDENT BALL
+                            </span>
+
+                        </div>
+
+                        <div class="hero-stat-divider"></div>
+
+                        <div class="hero-stat">
+
+                            <strong>03</strong>
+
+                            <span>
+                                PARENT BALLS
+                            </span>
+
+                        </div>
+
+                        <div class="hero-stat-divider"></div>
+
+                        <div class="hero-stat">
+
+                            <strong>∞</strong>
+
+                            <span>
+                                POSSIBILITIES
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- HERO PERFORMANCE DISPLAY -->
+
+                <div class="hero-visual">
+
+                    <div class="hero-visual-glow"></div>
+
+                    <div class="hero-floating-label label-top">
+                        <span class="label-icon">⚡</span>
+                        <span>IMPACT ANALYSIS</span>
+                    </div>
+
+                    <div class="hero-device-card">
+
+                        <div class="device-header">
+
+                            <div>
+                                <span class="device-overline">
+                                    BATVISION SYSTEM
+                                </span>
+
+                                <h3>
+                                    PERFORMANCE CORE
+                                </h3>
+                            </div>
+
+                            <span class="device-status">
+                                DEMO
+                            </span>
+
+                        </div>
+
+                        <div class="device-illustration">
+
+                            <div class="device-ring ring-one"></div>
+                            <div class="device-ring ring-two"></div>
+                            <div class="device-ring ring-three"></div>
+
+                            <div class="device-centre">
+                                <span>🏏</span>
+                            </div>
+
+                            <div class="device-particle particle-one"></div>
+                            <div class="device-particle particle-two"></div>
+                            <div class="device-particle particle-three"></div>
+
+                        </div>
+
+                        <div class="device-data-grid">
+
+                            <div class="device-data">
+
+                                <span>IMPACT</span>
+                                <strong>READY</strong>
+
+                            </div>
+
+                            <div class="device-data">
+
+                                <span>SENSOR</span>
+                                <strong>OFFLINE</strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="device-footer">
+
+                            <span>BATVISION ENGINE</span>
+
+                            <span>VERSION 1.0</span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="hero-floating-label label-bottom">
+
+                        <span class="label-icon">📊</span>
+
+                        <span>PERFORMANCE INTELLIGENCE</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="hero-bottom-line">
+
+                <span>01 / INTRODUCTION</span>
+
+                <span>SCROLL TO EXPLORE ↓</span>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             PROJECT INTRODUCTION
+        ======================================= -->
+
+        <section id="about" class="section about-section">
+
+            <div class="section-container">
+
+                <div class="about-layout">
+
+                    <div class="about-heading">
+
+                        <span class="eyebrow">
+                            INTRODUCING BATVISION
+                        </span>
+
+                        <h2>
+                            A new perspective on
+                            <span>batting performance.</span>
+                        </h2>
+
+                    </div>
+
+                    <div class="about-description">
+
+                        <p>
+                            BATVISION is a smart sports technology
+                            project designed to explore how sensor
+                            technology can help analyse cricket
+                            batting movements.
+                        </p>
+
+                        <p>
+                            By combining an ESP32 development board,
+                            an MPU6050 motion sensor and a dedicated
+                            web platform, the project aims to turn
+                            physical movement data into meaningful
+                            performance insights.
+                        </p>
+
+                        <a href="#technology" class="text-link">
+                            EXPLORE HOW IT WORKS →
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="about-highlight-grid">
+
+                    <article class="highlight-card">
+
+                        <span class="highlight-number">01</span>
+
+                        <div class="highlight-icon">📡</div>
+
+                        <h3>Smart Sensing</h3>
+
+                        <p>
+                            Capture motion and acceleration data
+                            using sensor technology.
+                        </p>
+
+                    </article>
+
+                    <article class="highlight-card">
+
+                        <span class="highlight-number">02</span>
+
+                        <div class="highlight-icon">💻</div>
+
+                        <h3>Digital Analysis</h3>
+
+                        <p>
+                            Transform recorded information into
+                            understandable performance displays.
+                        </p>
+
+                    </article>
+
+                    <article class="highlight-card">
+
+                        <span class="highlight-number">03</span>
+
+                        <div class="highlight-icon">🏆</div>
+
+                        <h3>Competition</h3>
+
+                        <p>
+                            Compare player scores through
+                            separate competition categories.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             TECHNOLOGY SECTION
+        ======================================= -->
+
+        <section id="technology" class="section technology-section">
+
+            <div class="section-container">
+
+                <div class="section-heading">
+
+                    <span class="eyebrow">
+                        THE TECHNOLOGY
+                    </span>
+
+                    <h2>
+                        Every movement has
+                        <span>a story.</span>
+                    </h2>
+
+                    <p>
+                        Discover the technologies and measurements
+                        behind the BATVISION concept.
+                    </p>
+
+                </div>
+
+                <div class="technology-grid">
+
+                    <article class="technology-card">
+
+                        <div class="technology-card-top">
+
+                            <span class="technology-icon">⚡</span>
+
+                            <span class="technology-index">
+                                01 / MOTION
+                            </span>
+
+                        </div>
+
+                        <h3>Impact Intensity</h3>
+
+                        <p>
+                            Analyse acceleration patterns and
+                            movement changes during a batting swing.
+                            Calibrated motion data may help estimate
+                            impact intensity.
+                        </p>
+
+                        <div class="technology-footer">
+                            <span>MPU6050</span>
+                            <span>→</span>
+                        </div>
+
+                    </article>
+
+                    <article class="technology-card">
+
+                        <div class="technology-card-top">
+
+                            <span class="technology-icon">🎯</span>
+
+                            <span class="technology-index">
+                                02 / PRECISION
+                            </span>
+
+                        </div>
+
+                        <h3>Contact Position</h3>
+
+                        <p>
+                            Explore how contact position could be
+                            identified through additional contact
+                            sensors and appropriate calibration.
+                        </p>
+
+                        <div class="technology-footer">
+                            <span>FUTURE SENSOR MODULE</span>
+                            <span>→</span>
+                        </div>
+
+                    </article>
+
+                    <article class="technology-card">
+
+                        <div class="technology-card-top">
+
+                            <span class="technology-icon">📏</span>
+
+                            <span class="technology-index">
+                                03 / DISTANCE
+                            </span>
+
+                        </div>
+
+                        <h3>Shot Distance</h3>
+
+                        <p>
+                            A future tracking feature designed
+                            to explore ball travel distance through
+                            suitable external tracking technology.
+                        </p>
+
+                        <div class="technology-footer">
+                            <span>TRACKING MODULE REQUIRED</span>
+                            <span>→</span>
+                        </div>
+
+                    </article>
+
+                    <article class="technology-card">
+
+                        <div class="technology-card-top">
+
+                            <span class="technology-icon">📊</span>
+
+                            <span class="technology-index">
+                                04 / ANALYTICS
+                            </span>
+
+                        </div>
+
+                        <h3>Performance Analysis</h3>
+
+                        <p>
+                            Present scores, shot records, rankings
+                            and player statistics through an
+                            interactive digital dashboard.
+                        </p>
+
+                        <div class="technology-footer">
+                            <span>BATVISION WEB ENGINE</span>
+                            <span>→</span>
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="technology-note">
+
+                    <span>ⓘ</span>
+
+                    <p>
+                        The MPU6050 measures acceleration and angular
+                        velocity. It does not directly measure force,
+                        contact position or ball travel distance.
+                        These measurements require suitable calibration
+                        and additional sensing or tracking systems.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             HOW IT WORKS
+        ======================================= -->
+
+        <section id="workflow" class="section workflow-section">
+
+            <div class="section-container">
+
+                <div class="section-heading">
+
+                    <span class="eyebrow">
+                        THE BATVISION EXPERIENCE
+                    </span>
+
+                    <h2>
+                        From first swing to
+                        <span>final score.</span>
+                    </h2>
+
+                </div>
+
+                <div class="workflow-grid">
+
+                    <article class="workflow-step">
+
+                        <span class="step-number">01</span>
+
+                        <div class="step-icon">👤</div>
+
+                        <h3>Player Registration</h3>
+
+                        <p>
+                            Register with your name and select
+                            your competition category.
+                        </p>
+
+                    </article>
+
+                    <article class="workflow-step">
+
+                        <span class="step-number">02</span>
+
+                        <div class="step-icon">🏏</div>
+
+                        <h3>Take Your Shot</h3>
+
+                        <p>
+                            Play your assigned number of balls
+                            using the BATVISION cricket bat.
+                        </p>
+
+                    </article>
+
+                    <article class="workflow-step">
+
+                        <span class="step-number">03</span>
+
+                        <div class="step-icon">📡</div>
+
+                        <h3>Capture Data</h3>
+
+                        <p>
+                            The planned sensor system captures
+                            motion data for analysis.
+                        </p>
+
+                    </article>
+
+                    <article class="workflow-step">
+
+                        <span class="step-number">04</span>
+
+                        <div class="step-icon">📈</div>
+
+                        <h3>View Results</h3>
+
+                        <p>
+                            Review your recorded scores and
+                            performance information.
+                        </p>
+
+                    </article>
+
+                    <article class="workflow-step">
+
+                        <span class="step-number">05</span>
+
+                        <div class="step-icon">🏆</div>
+
+                        <h3>Compete</h3>
+
+                        <p>
+                            Compare your results with players
+                            in your own category.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             PLAYER REGISTRATION
+        ======================================= -->
+
+        <section id="register" class="section registration-section">
+
+            <div class="section-container">
+
+                <div class="section-heading">
+
+                    <span class="eyebrow">
+                        PLAYER ENTRY
+                    </span>
+
+                    <h2>
+                        Your game.
+                        <span>Your moment.</span>
+                    </h2>
+
+                    <p>
+                        Enter your details and prepare to compete.
+                    </p>
+
+                </div>
+
+                <div class="registration-layout">
+
+                    <div class="registration-info">
+
+                        <div class="registration-emblem">
+                            🏏
+                        </div>
+
+                        <span class="eyebrow">
+                            WELCOME TO BATVISION
+                        </span>
+
+                        <h3>
+                            The arena is waiting.
+                        </h3>
+
+                        <p>
+                            Choose your category carefully.
+                            Each category has its own ball limit
+                            and independent leaderboard.
+                        </p>
+
+                        <div class="category-preview">
+
+                            <div class="category-preview-item">
+
+                                <span>🎓</span>
+
+                                <div>
+                                    <strong>STUDENT</strong>
+                                    <small>Exactly 1 ball</small>
+                                </div>
+
+                            </div>
+
+                            <div class="category-preview-item">
+
+                                <span>👨‍👩‍👧</span>
+
+                                <div>
+                                    <strong>PARENT</strong>
+                                    <small>Exactly 3 balls</small>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="registration-card">
+
+                        <div class="card-heading">
+
+                            <span class="card-step">
+                                REGISTRATION / 01
+                            </span>
+
+                            <h3>
+                                Player details
+                            </h3>
+
+                            <p>
+                                Fields marked with * are required.
+                            </p>
+
+                        </div>
+
+                        <form id="registration-form">
+
+                            <div class="form-group">
+
+                                <label for="player-name">
+                                    Player Full Name *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="player-name"
+                                    name="playerName"
+                                    placeholder="Enter your name"
+                                    minlength="2"
+                                    maxlength="40"
+                                    autocomplete="name"
+                                    required
+                                >
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="player-category">
+                                    Competition Category *
+                                </label>
+
+                                <select
+                                    id="player-category"
+                                    name="category"
+                                    required>
+
+                                    <option value="">
+                                        Choose your category
+                                    </option>
+
+                                    <option value="student">
+                                        Student — 1 Ball
+                                    </option>
+
+                                    <option value="parent">
+                                        Parent — 3 Balls
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="category-rules"
+                                 id="category-rules">
+
+                                <div class="rules-icon">ⓘ</div>
+
+                                <p>
+                                    Select a category to view
+                                    your competition rules.
+                                </p>
+
+                            </div>
+
+                            <div class="privacy-notice">
+
+                                <span>🔒</span>
+
+                                <p>
+                                    Only the information necessary
+                                    for this project is requested.
+                                    Do not enter sensitive personal
+                                    information.
+                                </p>
+
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="primary-btn full-width">
+
+                                REGISTER PLAYER
+
+                                <span>→</span>
+
+                            </button>
+
+                        </form>
+
+                        <div id="registration-message"
+                             role="status"
+                             aria-live="polite"></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             PLAYER DASHBOARD
+        ======================================= -->
+
+        <section id="player-dashboard" class="section player-dashboard-section">
+
+            <div class="section-container">
+
+                <div class="section-heading">
+
+                    <span class="eyebrow">
+                        PLAYER CENTRE
+                    </span>
+
+                    <h2>
+                        Your personal
+                        <span>performance hub.</span>
+                    </h2>
+
+                </div>
+
+                <div id="player-profile-content">
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">🏏</div>
+
+                        <h3>
+                            Your profile awaits.
+                        </h3>
+
+                        <p>
+                            Register a player to access
+                            their individual dashboard.
+                        </p>
+
+                        <a href="#register" class="text-link">
+                            REGISTER NOW →
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <!-- PLAYER PERFORMANCE METRICS -->
+
+                <div class="player-metrics-grid">
+
+                    <article class="metric-card">
+
+                        <span class="metric-icon">🏏</span>
+
+                        <span class="metric-label">
+                            BALLS COMPLETED
+                        </span>
+
+                        <strong id="player-balls-completed">
+                            0
+                        </strong>
+
+                    </article>
+
+                    <article class="metric-card">
+
+                        <span class="metric-icon">⭐</span>
+
+                        <span class="metric-label">
+                            TOTAL SCORE
+                        </span>
+
+                        <strong id="player-total-score">
+                            0
+                        </strong>
+
+                    </article>
+
+                    <article class="metric-card">
+
+                        <span class="metric-icon">📊</span>
+
+                        <span class="metric-label">
+                            AVERAGE SCORE
+                        </span>
+
+                        <strong id="player-average-score">
+                            0
+                        </strong>
+
+                    </article>
+
+                    <article class="metric-card">
+
+                        <span class="metric-icon">🏆</span>
+
+                        <span class="metric-label">
+                            CATEGORY RANK
+                        </span>
+
+                        <strong id="player-rank">
+                            —
+                        </strong>
+
+                    </article>
+
+                </div>
+
+                <!-- PLAYER SHOT HISTORY -->
+
+                <div class="player-history-card">
+
+                    <div class="subsection-heading">
+
+                        <div>
+                            <span class="eyebrow">
+                                PERFORMANCE RECORD
+                            </span>
+
+                            <h3>
+                                Shot history
+                            </h3>
+                        </div>
+
+                        <span class="history-count"
+                              id="history-count">
+                            0 SHOTS
+                        </span>
+
+                    </div>
+
+                    <div id="player-shot-history">
+
+                        <p class="empty-message">
+                            No shot records available yet.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- PLAYER QR -->
+
+                <div class="player-qr-card">
+
+                    <div class="qr-information">
+
+                        <span class="eyebrow">
+                            PLAYER IDENTITY
+                        </span>
+
+                        <h3>
+                            Your player QR.
+                        </h3>
+
+                        <p>
+                            A unique player link can be encoded
+                            into a QR code for sharing.
+                            Cross-device access will require
+                            a shared database.
+                        </p>
+
+                    </div>
+
+                    <div class="qr-display">
+
+                        <div id="player-qr-code"></div>
+
+                        <span>
+                            BATVISION PLAYER PASS
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             SHOT RECORDING
+        ======================================= -->
+
+        <section id="shot-recording" class="section shot-section">
+
+            <div class="section-container">
+
+                <div class="section-heading">
+
+                    <span class="eyebrow">
+                        SHOT PERFORMANCE
+                    </span>
+
+                    <h2>
+                        Every shot tells
+                        <span>a story.</span>
+                    </h2>
+
+                    <p>
+                        Record manual demo results while
+                        the real hardware integration is pending.
+                    </p>
+
+                </div>
+
+                <div class="shot-entry-card">
+
+                    <div class="shot-entry-heading">
+
+                        <span class="shot-entry-icon">⚡</span>
+
+                        <div>
+                            <h3>Demo shot recorder</h3>
+                            <p>Manual test entry</p>
+                        </div>
+
+                    </div>
+
+                    <form id="shot-form">
+
+                        <div class="form-group">
+
+                            <label for="shot-player">
+                                Select Registered Player
+                            </label>
+
+                            <select id="shot-player" required>
+
+                                <option value="">
+                                    Choose player
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="shot-number">
+                                Ball Number
+                            </label>
+
+                            <select id="shot-number" required>
+
+                                <option value="">
+                                    Select ball
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="shot-score">
+                                Demo Performance Score
+                            </label>
+
+                            <input
+                                type="number"
+                                id="shot-score"
+                                min="0"
+                                max="100"
+                                placeholder="0 - 100"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="shot-notes">
+                                Shot Notes (Optional)
+                            </label>
+
+                            <textarea
+                                id="shot-notes"
+                                rows="3"
+                                maxlength="200"
+                                placeholder="Add a short note about this shot">
+                            </textarea>
+
+                        </div>
+
+                        <button type="submit"
+                                class="primary-btn">
+
+                            SAVE DEMO SHOT →
+
+                        </button>
+
+                    </form>
+
+                    <div class="demo-warning">
+
+                        <span>⚠</span>
+
+                        <p>
+                            This is a manual demonstration tool.
+                            Values entered here are not real sensor
+                            readings or verified physical measurements.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div id="shot-history" class="shot-history"></div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             LEADERBOARDS
+        ======================================= -->
+
+        <section id="leaderboards" class="section leaderboard-section">
+
+            <div class="section-container">
+
+                <div class="section-heading">
+
+                    <span class="eyebrow">
+                        THE CHAMPIONS BOARD
+                    </span>
+
+                    <h2>
+                        Make your
+                        <span>mark.</span>
+                    </h2>
+
+                    <p>
+                        Two categories. Two independent competitions.
+                    </p>
+
+                </div>
+
+                <!-- CATEGORY TABS -->
+
+                <div class="leaderboard-tabs"
+                     role="tablist"
+                     aria-label="Leaderboard categories">
+
+                    <button
+                        class="tab-btn active"
+                        data-category="student"
+                        role="tab"
+                        aria-selected="true">
+
+                        🎓 STUDENT LEADERBOARD
+
+                    </button>
+
+                    <button
+                        class="tab-btn"
+                        data-category="parent"
+                        role="tab"
+                        aria-selected="false">
+
+                        👨‍👩‍👧 PARENT LEADERBOARD
+
+                    </button>
+
+                </div>
+
+                <!-- LEADERBOARD CATEGORY INFORMATION -->
+
+                <div class="leaderboard-category-info">
+
+                    <span id="leaderboard-category-label">
+                        STUDENT COMPETITION
+                    </span>
+
+                    <p id="leaderboard-category-description">
+                        Each student gets exactly one ball.
+                    </p>
+
+                </div>
+
+                <!-- TOP THREE PODIUM -->
+
+                <div class="podium-section">
+
+                    <div class="podium-heading">
+
+                        <span class="eyebrow">
+                            THE TOP THREE
+                        </span>
+
+                        <h3>
+                            Hall of champions
+                        </h3>
+
+                    </div>
+
+                    <div id="podium-container"
+                         class="podium-container">
+
+                        <div class="podium-empty">
+                            The podium is waiting for its champions.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- FULL LEADERBOARD TABLE -->
+
+                <div class="leaderboard-table-wrapper">
+
+                    <div class="table-heading">
+
+                        <h3>
+                            Competition rankings
+                        </h3>
+
+                        <span id="leaderboard-player-count">
+                            0 PLAYERS
+                        </span>
+
+                    </div>
+
+                    <table class="leaderboard-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>RANK</th>
+                                <th>PLAYER</th>
+                                <th>CATEGORY</th>
+                                <th>SCORE</th>
+                                <th>BALLS</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="leaderboard-body">
+
+                            <tr>
+                                <td colspan="5">
+                                    No competition records available.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="leaderboard-actions">
+
+                    <button id="big-screen-btn"
+                            class="secondary-btn">
+
+                        OPEN BIG SCREEN MODE ↗
+
+                    </button>
+
+                    <button id="refresh-leaderboard"
+                            class="secondary-btn">
+
+                        ↻ REFRESH RANKINGS
+
+                    </button>
+
+                </div>
+
+                <div class="ranking-note">
+
+                    <span>ⓘ</span>
+
+                    <p>
+                        Student and parent rankings are calculated
+                        independently. The final scoring and tie-break
+                        rules must be applied consistently to all
+                        participants within their category.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             ANALYTICS DASHBOARD
+        ======================================= -->
+
+        <section id="analytics" class="section analytics-section">
+
+            <div class="section-container">
+
+                <div class="section-heading">
+
+                    <span class="eyebrow">
+                        PERFORMANCE INTELLIGENCE
+                    </span>
+
+                    <h2>
+                        Beyond the
+                        <span>numbers.</span>
+                    </h2>
+
+                    <p>
+                        Explore the information collected by
+                        the BATVISION demo platform.
+                    </p>
+
+                </div>
+
+                <!-- SUMMARY METRICS -->
+
+                <div class="analytics-summary-grid">
+
+                    <article class="analytics-card">
+
+                        <div class="analytics-card-icon">
+                            👥
+                        </div>
+
+                        <span>TOTAL PLAYERS</span>
+
+                        <strong id="total-players">
+                            0
+                        </strong>
+
+                        <small>Registered demo profiles</small>
+
+                    </article>
+
+                    <article class="analytics-card">
+
+                        <div class="analytics-card-icon">
+                            🏏
+                        </div>
+
+                        <span>TOTAL SHOTS</span>
+
+                        <strong id="total-shots">
+                            0
+                        </strong>
+
+                        <small>Recorded demo entries</small>
+
+                    </article>
+
+                    <article class="analytics-card">
+
+                        <div class="analytics-card-icon">
+                            ⭐
+                        </div>
+
+                        <span>AVERAGE SCORE</span>
+
+                        <strong id="average-score">
+                            0
+                        </strong>
+
+                        <small>Across recorded demo shots</small>
+
+                    </article>
+
+                    <article class="analytics-card">
+
+                        <div class="analytics-card-icon">
+                            🏆
+                        </div>
+
+                        <span>COMPLETED PLAYERS</span>
+
+                        <strong id="completed-players">
+                            0
+                        </strong>
+
+                        <small>Players completing their balls</small>
+
+                    </article>
+
+                </div>
+
+                <!-- CHARTS -->
+
+                <div class="analytics-chart-grid">
+
+                    <div class="chart-card">
+
+                        <div class="chart-heading">
+
+                            <div>
+                                <span class="eyebrow">
+                                    SCORE OVERVIEW
+                                </span>
+
+                                <h3>
+                                    Performance distribution
+                                </h3>
+                            </div>
+
+                        </div>
+
+                        <canvas id="performance-chart"></canvas>
+
+                    </div>
+
+                    <div class="chart-card">
+
+                        <div class="chart-heading">
+
+                            <div>
+                                <span class="eyebrow">
+                                    CATEGORY OVERVIEW
+                                </span>
+
+                                <h3>
+                                    Player participation
+                                </h3>
+                            </div>
+
+                        </div>
+
+                        <canvas id="category-chart"></canvas>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             HARDWARE CONTROL CENTRE
+        ======================================= -->
+
+        <section id="hardware" class="section hardware-section">
+
+            <div class="section-container">
+
+                <div class="section-heading">
+
+                    <span class="eyebrow">
+                        HARDWARE INTEGRATION
+                    </span>
+
+                    <h2>
+                        Meet the
+                        <span>technology.</span>
+                    </h2>
+
+                    <p>
+                        The planned hardware architecture
+                        behind BATVISION.
+                    </p>
+
+                </div>
+
+                <div class="hardware-dashboard">
+
+                    <!-- ESP32 STATUS -->
+
+                    <article class="hardware-card">
+
+                        <div class="hardware-card-header">
+
+                            <span class="hardware-icon">
+                                📡
+                            </span>
+
+                            <span class="hardware-status offline"
+                                  id="esp32-status-badge">
+                                OFFLINE
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            ESP32 Development Board
+                        </h3>
+
+                        <p>
+                            The microcontroller responsible for
+                            processing sensor data and communicating
+                            with the website.
+                        </p>
+
+                        <div class="hardware-details">
+
+                            <div>
+                                <span>DEVICE</span>
+                                <strong>ESP32 DEVKIT V1</strong>
+                            </div>
+
+                            <div>
+                                <span>CONNECTION</span>
+                                <strong>PLANNED BLUETOOTH</strong>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                    <!-- MPU6050 STATUS -->
+
+                    <article class="hardware-card">
+
+                        <div class="hardware-card-header">
+
+                            <span class="hardware-icon">
+                                📐
+                            </span>
+
+                            <span class="hardware-status offline">
+                                NOT CONNECTED
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            MPU6050 Motion Sensor
+                        </h3>
+
+                        <p>
+                            A six-axis motion sensor measuring
+                            acceleration and angular velocity.
+                        </p>
+
+                        <div class="hardware-details">
+
+                            <div>
+                                <span>MEASUREMENT</span>
+                                <strong>ACCELERATION</strong>
+                            </div>
+
+                            <div>
+                                <span>MEASUREMENT</span>
+                                <strong>ANGULAR VELOCITY</strong>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                    <!-- COMMUNICATION STATUS -->
+
+                    <article class="hardware-card">
+
+                        <div class="hardware-card-header">
+
+                            <span class="hardware-icon">
+                                🔵
+                            </span>
+
+                            <span class="hardware-status offline">
+                                NOT CONNECTED
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            Wireless Communication
+                        </h3>
+
+                        <p>
+                            Planned Bluetooth communication between
+                            the ESP32 and the laptop.
+                        </p>
+
+                        <div class="hardware-details">
+
+                            <div>
+                                <span>DEVICE LINK</span>
+                                <strong>ESP32 → LAPTOP</strong>
+                            </div>
+
+                            <div>
+                                <span>ONLINE RECORDS</span>
+                                <strong>FUTURE DATABASE</strong>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <!-- SENSOR READINGS -->
+
+                <div class="sensor-monitor">
+
+                    <div class="sensor-monitor-heading">
+
+                        <div>
+                            <span class="eyebrow">
+                                LIVE SENSOR MONITOR
+                            </span>
+
+                            <h3>
+                                Motion diagnostics
+                            </h3>
+                        </div>
+
+                        <span class="sensor-demo-badge">
+                            DEMO DISPLAY
+                        </span>
+
+                    </div>
+
+                    <div class="sensor-readings-grid">
+
+                        <div class="sensor-reading">
+
+                            <span>ACCELERATION X</span>
+
+                            <strong id="accel-x">--</strong>
+
+                            <small>m/s²</small>
+
+                        </div>
+
+                        <div class="sensor-reading">
+
+                            <span>ACCELERATION Y</span>
+
+                            <strong id="accel-y">--</strong>
+
+                            <small>m/s²</small>
+
+                        </div>
+
+                        <div class="sensor-reading">
+
+                            <span>ACCELERATION Z</span>
+
+                            <strong id="accel-z">--</strong>
+
+                            <small>m/s²</small>
+
+                        </div>
+
+                        <div class="sensor-reading">
+
+                            <span>GYROSCOPE X</span>
+
+                            <strong id="gyro-x">--</strong>
+
+                            <small>°/s</small>
+
+                        </div>
+
+                        <div class="sensor-reading">
+
+                            <span>GYROSCOPE Y</span>
+
+                            <strong id="gyro-y">--</strong>
+
+                            <small>°/s</small>
+
+                        </div>
+
+                        <div class="sensor-reading">
+
+                            <span>GYROSCOPE Z</span>
+
+                            <strong id="gyro-z">--</strong>
+
+                            <small>°/s</small>
+
+                        </div>
+
+                    </div>
+
+                    <p class="sensor-disclaimer">
+                        No live sensor measurements are available
+                        until the physical device is connected.
+                    </p>
+
+                </div>
+
+                <div class="hardware-actions">
+
+                    <button id="connect-hardware-btn"
+                            class="primary-btn">
+
+                        CONNECT DEVICE
+
+                    </button>
+
+                    <span id="hardware-status">
+                        Waiting for hardware integration.
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             ADMINISTRATION DASHBOARD
+        ======================================= -->
+
+        <section id="admin" class="section admin-section">
+
+            <div class="section-container">
+
+                <div class="section-heading">
+
+                    <span class="eyebrow">
+                        ADMINISTRATION
+                    </span>
+
+                    <h2>
+                        The control
+                        <span>centre.</span>
+                    </h2>
+
+                    <p>
+                        Manage the local demonstration records.
+                    </p>
+
+                </div>
+
+                <!-- ADMIN OVERVIEW -->
+
+                <div class="admin-overview-grid">
+
+                    <div class="admin-overview-card">
+
+                        <span>REGISTERED PLAYERS</span>
+
+                        <strong id="admin-total-players">
+                            0
+                        </strong>
+
+                    </div>
+
+                    <div class="admin-overview-card">
+
+                        <span>RECORDED SHOTS</span>
+
+                        <strong id="admin-total-shots">
+                            0
+                        </strong>
+
+                    </div>
+
+                    <div class="admin-overview-card">
+
+                        <span>DATA STORAGE</span>
+
+                        <strong>LOCAL DEMO</strong>
+
+                    </div>
+
+                </div>
+
+                <!-- ADMIN PLAYER MANAGEMENT -->
+
+                <div class="admin-management-card">
+
+                    <div class="admin-card-heading">
+
+                        <div>
+                            <span class="eyebrow">
+                                PLAYER MANAGEMENT
+                            </span>
+
+                            <h3>
+                                Registered players
+                            </h3>
+                        </div>
+
+                        <span class="admin-label">
+                            DEMO DATABASE
+                        </span>
+
+                    </div>
+
+                    <div id="admin-player-list">
+
+                        <p class="empty-message">
+                            No player records available.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- ADMIN EXPORTS -->
+
+                <div class="admin-tools-card">
+
+                    <span class="eyebrow">
+                        DATA MANAGEMENT
+                    </span>
+
+                    <h3>
+                        Export and manage records.
+                    </h3>
+
+                    <div class="admin-actions">
+
+                        <button id="export-csv-btn"
+                                class="secondary-btn">
+
+                            EXPORT PLAYER CSV
+
+                        </button>
+
+                        <button id="export-shots-btn"
+                                class="secondary-btn">
+
+                            EXPORT SHOT CSV
+
+                        </button>
+
+                        <button id="refresh-admin-btn"
+                                class="secondary-btn">
+
+                            REFRESH DASHBOARD
+
+                        </button>
+
+                        <button id="clear-demo-btn"
+                                class="danger-btn">
+
+                            CLEAR DEMO DATA
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="admin-security-note">
+
+                    <span>🔐</span>
+
+                    <p>
+                        This is a local demonstration dashboard.
+                        A secure administrator login, database
+                        permissions and protected records will be
+                        implemented with the backend.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             PROJECT ROADMAP
+        ======================================= -->
+
+        <section id="roadmap" class="section roadmap-section">
+
+            <div class="section-container">
+
+                <div class="section-heading">
+
+                    <span class="eyebrow">
+                        THE JOURNEY AHEAD
+                    </span>
+
+                    <h2>
+                        Built in stages.
+                        <span>Designed for more.</span>
+                    </h2>
+
+                </div>
+
+                <div class="roadmap-list">
+
+                    <article class="roadmap-item">
+
+                        <span class="roadmap-number">
+                            01
+                        </span>
+
+                        <div class="roadmap-content">
+
+                            <span class="roadmap-status">
+                                CURRENT STAGE
+                            </span>
+
+                            <h3>
+                                Website Foundation
+                            </h3>
+
+                            <p>
+                                Build the user interface, player
+                                registration, competition pages
+                                and demo records.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                    <article class="roadmap-item">
+
+                        <span class="roadmap-number">
+                            02
+                        </span>
+
+                        <div class="roadmap-content">
+
+                            <span class="roadmap-status">
+                                PLANNED
+                            </span>
+
+                            <h3>
+                                Database Integration
+                            </h3>
+
+                            <p>
+                                Connect a shared database so player
+                                records and QR profiles can be
+                                accessed across devices.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                    <article class="roadmap-item">
+
+                        <span class="roadmap-number">
+                            03
+                        </span>
+
+                        <div class="roadmap-content">
+
+                            <span class="roadmap-status">
+                                PLANNED
+                            </span>
+
+                            <h3>
+                                ESP32 Communication
+                            </h3>
+
+                            <p>
+                                Establish Bluetooth communication
+                                and receive real sensor data.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                    <article class="roadmap-item">
+
+                        <span class="roadmap-number">
+                            04
+                        </span>
+
+                        <div class="roadmap-content">
+
+                            <span class="roadmap-status">
+                                FUTURE DEVELOPMENT
+                            </span>
+
+                            <h3>
+                                Advanced Performance Analysis
+                            </h3>
+
+                            <p>
+                                Develop calibrated impact estimates,
+                                additional sensing and advanced
+                                performance insights.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ==========================================
+         BIG SCREEN COMPETITION MODE
+    =========================================== -->
+
+    <div id="big-screen-overlay"
+         class="big-screen-overlay"
+         aria-hidden="true">
+
+        <button id="close-big-screen"
+                class="close-big-screen"
+                aria-label="Close big screen mode">
+
+            ✕
+
+        </button>
+
+        <div class="big-screen-header">
+
+            <span class="eyebrow">
+                BATVISION LIVE COMPETITION
+            </span>
+
+            <h1>
+                THE CHAMPIONS
+            </h1>
+
+            <p>
+                EVERY SHOT COUNTS.
+            </p>
+
+        </div>
+
+        <div class="big-screen-category-tabs">
+
+            <button data-category="student"
+                    class="big-screen-tab active">
+
+                STUDENTS
+
+            </button>
+
+            <button data-category="parent"
+                    class="big-screen-tab">
+
+                PARENTS
+
+            </button>
+
+        </div>
+
+        <div id="big-screen-leaderboard"></div>
+
+        <div class="big-screen-footer">
+            BATVISION — THE SCIENCE BEHIND EVERY SHOT
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         NOTIFICATION SYSTEM
+    =========================================== -->
+
+    <div id="notification-container"
+         class="notification-container"
+         aria-live="polite"
+         aria-atomic="true">
+
+    </div>
+
+    <!-- ==========================================
+         CONFIRMATION DIALOG
+    =========================================== -->
+
+    <dialog id="confirmation-dialog"
+            class="confirmation-dialog">
+
+        <div class="dialog-content">
+
+            <span class="dialog-icon">⚠</span>
+
+            <h3 id="dialog-title">
+                Confirm action
+            </h3>
+
+            <p id="dialog-message">
+                Are you sure you want to continue?
+            </p>
+
+            <div class="dialog-actions">
+
+                <button id="dialog-cancel"
+                        class="secondary-btn">
+
+                    CANCEL
+
+                </button>
+
+                <button id="dialog-confirm"
+                        class="danger-btn">
+
+                    CONFIRM
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+    <!-- ==========================================
+         FOOTER
+    =========================================== -->
+
+    <footer class="main-footer">
+
+        <div class="footer-main">
+
+            <div class="footer-brand-area">
+
+                <a href="#home" class="footer-brand">
+
+                    <span>🏏</span>
+
+                    BAT<span>VISION</span>
+
+                </a>
+
+                <p>
+                    The science behind every shot.
+                    A new perspective on cricket performance.
+                </p>
+
+            </div>
+
+            <div class="footer-links-column">
+
+                <h4>EXPLORE</h4>
+
+                <a href="#about">About BATVISION</a>
+                <a href="#technology">Technology</a>
+                <a href="#workflow">How it works</a>
+                <a href="#roadmap">Project roadmap</a>
+
+            </div>
+
+            <div class="footer-links-column">
+
+                <h4>COMPETITION</h4>
+
+                <a href="#register">Player registration</a>
+                <a href="#player-dashboard">Player dashboard</a>
+                <a href="#leaderboards">Leaderboards</a>
+                <a href="#analytics">Analytics</a>
+
+            </div>
+
+            <div class="footer-links-column">
+
+                <h4>PROJECT</h4>
+
+                <a href="#hardware">Hardware</a>
+                <a href="#admin">Administration</a>
+                <a href="#home">Back to top ↑</a>
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            <p>
+                © 2026 BATVISION. ALL RIGHTS RESERVED.
+            </p>
+
+            <p>
+                BUILT WITH PASSION FOR SPORTS AND TECHNOLOGY.
+            </p>
+
+        </div>
+
+    </footer>
+
+    <!-- ==========================================
+         JAVASCRIPT MODULES
+    =========================================== -->
+
+    <script type="module" src="./js/app.js"></script>
+
 </body>
+
 </html>
