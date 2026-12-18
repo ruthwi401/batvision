@@ -1,1 +1,386 @@
+/* =========================================================
+   BATVISION — STAGE EXPERIENCE
+   Premium sports technology interface
+   ========================================================= */
 
+:root {
+    --bv-bg: #07111f;
+    --bv-panel: #101f32;
+    --bv-panel-light: #172a40;
+    --bv-blue: #168cff;
+    --bv-cyan: #28d9f2;
+    --bv-gold: #f5c451;
+    --bv-white: #f5f9ff;
+    --bv-muted: #9db0c6;
+    --bv-border: rgba(150, 190, 230, 0.16);
+    --bv-radius: 20px;
+    --bv-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+}
+
+/* Main stage navigation */
+
+.bv-stage-navigation,
+.bv-stage-nav {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    width: 100%;
+    padding: 15px 4%;
+    background: rgba(7, 17, 31, 0.94);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--bv-border);
+}
+
+.bv-stage-navigation *,
+.bv-stage-nav * {
+    box-sizing: border-box;
+}
+
+.bv-stage-navigation button,
+.bv-stage-nav button {
+    font: inherit;
+}
+
+.bv-stage-navigation .stage-list,
+.bv-stage-nav .stage-list {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.bv-stage-navigation button,
+.bv-stage-nav button {
+    border: 1px solid var(--bv-border);
+    background: rgba(255, 255, 255, 0.035);
+    color: var(--bv-muted);
+    padding: 10px 15px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.bv-stage-navigation button:hover,
+.bv-stage-nav button:hover {
+    color: var(--bv-white);
+    border-color: var(--bv-cyan);
+    transform: translateY(-2px);
+}
+
+.bv-stage-navigation button.active,
+.bv-stage-nav button.active,
+.bv-stage-navigation button[aria-current="step"],
+.bv-stage-nav button[aria-current="step"] {
+    color: #06111e;
+    background: linear-gradient(110deg, var(--bv-cyan), var(--bv-blue));
+    border-color: transparent;
+    font-weight: 800;
+    box-shadow: 0 5px 22px rgba(40, 217, 242, 0.2);
+}
+
+/* Progress indicator */
+
+.bv-stage-progress,
+.bv-stage-navigation .progress-track,
+.bv-stage-nav .progress-track {
+    width: 100%;
+    height: 4px;
+    margin-top: 13px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.bv-stage-progress-fill,
+.bv-stage-navigation .progress-fill,
+.bv-stage-nav .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--bv-blue), var(--bv-cyan));
+    transition: width 0.45s ease;
+    box-shadow: 0 0 14px rgba(40, 217, 242, 0.5);
+}
+
+/* Stage panels */
+
+.bv-stage-shell {
+    width: 100%;
+    min-height: 70vh;
+}
+
+.bv-stage-panel {
+    width: 100%;
+    min-height: 65vh;
+    animation: bvStageEnter 0.5s ease both;
+}
+
+.bv-stage-panel[hidden] {
+    display: none !important;
+}
+
+.bv-stage-panel.active {
+    display: block;
+}
+
+@keyframes bvStageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Stage headings */
+
+.bv-stage-heading {
+    max-width: 1000px;
+    margin: 0 auto 30px;
+    padding: 30px 20px 10px;
+    text-align: center;
+}
+
+.bv-stage-heading h1,
+.bv-stage-heading h2 {
+    color: var(--bv-white);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: -1.5px;
+}
+
+.bv-stage-heading p {
+    max-width: 700px;
+    margin: 12px auto;
+    color: var(--bv-muted);
+    font-size: 1.05rem;
+    line-height: 1.8;
+}
+
+/* Stage bottom controls */
+
+.bv-stage-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    max-width: 1100px;
+    margin: 45px auto 30px;
+    padding: 22px;
+    border-top: 1px solid var(--bv-border);
+}
+
+.bv-stage-controls button {
+    min-width: 135px;
+    padding: 13px 23px;
+    border: 1px solid var(--bv-border);
+    border-radius: 12px;
+    color: var(--bv-white);
+    background: var(--bv-panel);
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.bv-stage-controls button:hover {
+    transform: translateY(-3px);
+    border-color: var(--bv-cyan);
+}
+
+.bv-stage-controls button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.bv-stage-controls button.next,
+.bv-stage-controls button.continue,
+.bv-stage-controls button[data-action="next"] {
+    color: #06111e;
+    border: none;
+    background: linear-gradient(110deg, var(--bv-cyan), var(--bv-blue));
+    box-shadow: 0 8px 25px rgba(22, 140, 255, 0.2);
+}
+
+/* Event QR card */
+
+.bv-event-qr-card {
+    max-width: 390px;
+    margin: 30px auto;
+    padding: 28px;
+    text-align: center;
+    border: 1px solid rgba(40, 217, 242, 0.25);
+    border-radius: var(--bv-radius);
+    background:
+        radial-gradient(circle at top right, rgba(22, 140, 255, 0.16), transparent 55%),
+        var(--bv-panel);
+    box-shadow: var(--bv-shadow);
+}
+
+.bv-event-qr-card h3 {
+    color: var(--bv-white);
+    font-size: 1.35rem;
+    margin-bottom: 10px;
+}
+
+.bv-event-qr-card p {
+    color: var(--bv-muted);
+    line-height: 1.7;
+}
+
+.bv-event-qr-card canvas,
+.bv-event-qr-card img {
+    display: block;
+    width: 190px !important;
+    height: 190px !important;
+    max-width: 100%;
+    margin: 20px auto;
+    padding: 10px;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.bv-event-qr-card button,
+.bv-qr-download {
+    margin-top: 12px;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 10px;
+    color: #06111e;
+    background: var(--bv-cyan);
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.bv-event-qr-card button:hover,
+.bv-qr-download:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgba(40, 217, 242, 0.2);
+}
+
+/* Player QR area */
+
+#player-qr-code {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 170px;
+    margin: 18px auto;
+}
+
+#player-qr-code canvas,
+#player-qr-code img {
+    max-width: 100%;
+    padding: 10px;
+    border-radius: 12px;
+    background: #fff;
+}
+
+/* General stage visual polish */
+
+.bv-stage-panel .section {
+    scroll-margin-top: 120px;
+}
+
+.bv-stage-panel .section-title,
+.bv-stage-panel .section-heading {
+    color: var(--bv-white);
+}
+
+.bv-stage-panel .card,
+.bv-stage-panel .feature-card,
+.bv-stage-panel .dashboard-card,
+.bv-stage-panel .stat-card {
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.bv-stage-panel .card:hover,
+.bv-stage-panel .feature-card:hover,
+.bv-stage-panel .dashboard-card:hover,
+.bv-stage-panel .stat-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(40, 217, 242, 0.35);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+/* Keyboard accessibility */
+
+.bv-stage-navigation button:focus-visible,
+.bv-stage-nav button:focus-visible,
+.bv-stage-controls button:focus-visible,
+.bv-qr-download:focus-visible {
+    outline: 3px solid var(--bv-gold);
+    outline-offset: 4px;
+}
+
+/* Mobile layout */
+
+@media (max-width: 768px) {
+    .bv-stage-navigation,
+    .bv-stage-nav {
+        padding: 10px 12px;
+    }
+
+    .bv-stage-navigation .stage-list,
+    .bv-stage-nav .stage-list {
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 5px 2px 10px;
+        scrollbar-width: thin;
+    }
+
+    .bv-stage-navigation button,
+    .bv-stage-nav button {
+        flex: 0 0 auto;
+        padding: 9px 13px;
+        font-size: 0.82rem;
+    }
+
+    .bv-stage-controls {
+        margin: 25px 12px;
+        padding: 18px 0;
+    }
+
+    .bv-stage-controls button {
+        min-width: 0;
+        flex: 1;
+        padding: 12px 10px;
+        font-size: 0.88rem;
+    }
+
+    .bv-event-qr-card {
+        width: calc(100% - 30px);
+        padding: 22px 15px;
+    }
+}
+
+@media (max-width: 420px) {
+    .bv-stage-controls {
+        gap: 8px;
+    }
+
+    .bv-stage-controls button {
+        font-size: 0.8rem;
+    }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .bv-stage-panel,
+    .bv-stage-panel *,
+    .bv-stage-navigation *,
+    .bv-stage-nav * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
