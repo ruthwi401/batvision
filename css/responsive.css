@@ -1,0 +1,369 @@
+/* =====================================================
+   BATVISION — RESPONSIVE DESIGN
+   Mobile • Tablet • Laptop • Large screens
+   ===================================================== */
+
+/* Prevent horizontal overflow */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+img,
+video,
+canvas,
+iframe {
+    max-width: 100%;
+}
+
+/* Tablets and smaller laptops */
+
+@media (max-width: 1024px) {
+    .container,
+    .section-container {
+        width: 92%;
+        max-width: 100%;
+    }
+
+    .hero-content {
+        gap: 25px;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(2.2rem, 6vw, 4rem);
+    }
+
+    .features-grid,
+    .technology-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-grid,
+    .stats-grid,
+    .analytics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Tablets and large phones */
+
+@media (max-width: 768px) {
+    body {
+        font-size: 15px;
+    }
+
+    section {
+        padding-top: 55px;
+        padding-bottom: 55px;
+    }
+
+    .container,
+    .section-container {
+        width: 94%;
+    }
+
+    /* Header and navigation */
+
+    .site-header {
+        padding: 12px 4%;
+    }
+
+    .nav-links {
+        gap: 12px;
+    }
+
+    .nav-links a {
+        font-size: 0.85rem;
+    }
+
+    /* Hero */
+
+    .hero {
+        min-height: auto;
+        padding: 65px 18px;
+    }
+
+    .hero-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(2.2rem, 9vw, 3.5rem);
+    }
+
+    .hero-content p {
+        font-size: 1rem;
+        line-height: 1.7;
+    }
+
+    .hero-actions {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    /* Section headings */
+
+    .section-title {
+        font-size: clamp(1.8rem, 7vw, 2.7rem);
+    }
+
+    /* Grids */
+
+    .features-grid,
+    .technology-grid,
+    .workflow-grid,
+    .dashboard-grid,
+    .stats-grid,
+    .analytics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    /* Forms */
+
+    form {
+        width: 100%;
+    }
+
+    input,
+    select,
+    textarea {
+        max-width: 100%;
+        font-size: 16px;
+    }
+
+    /* Tables */
+
+    .leaderboard-container,
+    .table-container {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        min-width: 550px;
+    }
+
+    /* Podium */
+
+    #podium-container,
+    .podium-container {
+        gap: 10px;
+    }
+
+    /* Stage controls */
+
+    .bv-stage-controls {
+        flex-wrap: wrap;
+    }
+}
+
+/* Mobile phones */
+
+@media (max-width: 480px) {
+    body {
+        font-size: 14px;
+    }
+
+    section {
+        padding: 42px 0;
+    }
+
+    .container,
+    .section-container {
+        width: 92%;
+    }
+
+    /* Header */
+
+    .site-header {
+        padding: 10px 4%;
+    }
+
+    .logo {
+        font-size: 1.2rem;
+    }
+
+    /* Hero */
+
+    .hero {
+        padding: 50px 15px;
+    }
+
+    .hero-content h1 {
+        font-size: 2.2rem;
+        line-height: 1.15;
+    }
+
+    .hero-actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-actions button,
+    .hero-actions a {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Single-column cards */
+
+    .features-grid,
+    .technology-grid,
+    .workflow-grid,
+    .dashboard-grid,
+    .stats-grid,
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card,
+    .feature-card,
+    .dashboard-card,
+    .stat-card {
+        padding: 18px;
+    }
+
+    /* Forms */
+
+    form {
+        padding: 16px;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+        max-width: 100%;
+    }
+
+    /* Leaderboards */
+
+    #podium-container,
+    .podium-container {
+        gap: 6px;
+    }
+
+    .podium-card {
+        padding: 14px 5px;
+        min-width: 0;
+    }
+
+    .podium-card h3 {
+        font-size: 0.85rem;
+        overflow-wrap: anywhere;
+    }
+
+    .podium-rank {
+        font-size: 1.5rem;
+    }
+
+    /* Stage navigation */
+
+    .bv-stage-navigation,
+    .bv-stage-nav {
+        padding: 8px;
+    }
+
+    .bv-stage-navigation .stage-list,
+    .bv-stage-nav .stage-list {
+        justify-content: flex-start;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+    }
+
+    .bv-stage-controls {
+        gap: 8px;
+        padding: 12px 0;
+    }
+
+    .bv-stage-controls button {
+        flex: 1;
+        min-width: 0;
+        padding: 11px 8px;
+        font-size: 0.8rem;
+    }
+
+    /* QR */
+
+    .bv-event-qr-card {
+        width: 94%;
+        padding: 18px 12px;
+    }
+
+    /* Big screen */
+
+    #big-screen-overlay {
+        padding: 12px;
+    }
+
+    #close-big-screen {
+        position: relative;
+        top: auto;
+        right: auto;
+        display: block;
+        margin: 0 0 20px auto;
+    }
+
+    /* Footer */
+
+    footer {
+        padding: 30px 15px;
+        text-align: center;
+    }
+}
+
+/* Very small phones */
+
+@media (max-width: 360px) {
+    .hero-content h1 {
+        font-size: 1.9rem;
+    }
+
+    .section-title {
+        font-size: 1.7rem;
+    }
+
+    .bv-stage-navigation button,
+    .bv-stage-nav button {
+        padding: 8px 10px;
+        font-size: 0.75rem;
+    }
+}
+
+/* Landscape phones */
+
+@media (max-height: 500px) and (orientation: landscape) {
+    .hero {
+        min-height: auto;
+        padding: 30px 15px;
+    }
+
+    .hero-content h1 {
+        font-size: 2rem;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
