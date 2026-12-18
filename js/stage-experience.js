@@ -1,7 +1,8 @@
 
 /* =========================================================
    BATVISION — STAGED EXPERIENCE CONTROLLER
-   Adds guided screens without replacing the existing app.js
+   Guided screens, progress navigation and QR generation.
+   Works alongside the existing app.js.
    ========================================================= */
 
 const BATVISION_STAGES = [
@@ -50,6 +51,7 @@ const BATVISION_STAGES = [
 let activeStage = 0;
 let stagePanels = [];
 let stageButtons = [];
+let stageNavigation = null;
 
 /* ---------------------------------------------------------
    ELEMENT HELPERS
@@ -70,14 +72,37 @@ function createElement(tag, className, text = "") {
 }
 
 /* ---------------------------------------------------------
-   BUILD THE PROGRESS NAVIGATION
+   BUILD STAGE NAVIGATION
 --------------------------------------------------------- */
 
 function buildStageNavigation() {
-    const navigation = createElement("nav", "bv-stage-navigation");
-    navigation.setAttribute("aria-label", "BATVISION stages");
+    // Prevent duplicate navigation.
+    const existing = document.querySelector(
+        ".bv-stage-navigation"
+    );
 
-    const topLine = createElement("div", "bv-stage-topline");
+    if (existing) {
+        stageNavigation = existing;
+        stageButtons = Array.from(
+            existing.querySelectorAll(".bv-stage-step")
+        );
+        return;
+    }
+
+    const navigation = createElement(
+        "nav",
+        "bv-stage-navigation"
+    );
+
+    navigation.setAttribute(
+        "aria-label",
+        "BATVISION stages"
+    );
+
+    const topLine = createElement(
+        "div",
+        "bv-stage-topline"
+    );
 
     const label = createElement(
         "span",
@@ -108,7 +133,12 @@ function buildStageNavigation() {
 
     progressTrack.append(progressFill);
 
-    const steps = createElement("div", "bv-stage-steps");
+    const steps = createElement(
+        "div",
+        "bv-stage-steps"
+    );
+
+    stageButtons = [];
 
     BATVISION_STAGES.forEach((stage, index) => {
         const button = createElement(
@@ -117,8 +147,12 @@ function buildStageNavigation() {
         );
 
         button.type = "button";
-        button.textContent = `${String(index + 1).padStart(2, "0")} ${stage.title}`;
+
+        button.textContent =
+            `${String(index + 1).padStart(2, "0")} ${stage.title}`;
+
         button.dataset.stage = index;
+
         button.setAttribute(
             "aria-label",
             `Go to stage ${index + 1}: ${stage.title}`
@@ -132,28 +166,48 @@ function buildStageNavigation() {
         steps.append(button);
     });
 
-    navigation.append(topLine, progressTrack, steps);
+    navigation.append(
+        topLine,
+        progressTrack,
+        steps
+    );
 
     const header = document.getElementById("site-header");
 
     if (header) {
-        header.insertAdjacentElement("afterend", navigation);
+        header.insertAdjacentElement(
+            "afterend",
+            navigation
+        );
+    } else {
+        document.body.prepend(navigation);
     }
 
-    return navigation;
+    stageNavigation = navigation;
 }
 
 /* ---------------------------------------------------------
-   CREATE THE STAGE PANELS
+   BUILD STAGE PANELS
 --------------------------------------------------------- */
 
 function buildStagePanels() {
     const main = document.getElementById("main-content");
 
     if (!main) {
-        console.error("BATVISION main content not found.");
+        console.error(
+            "BATVISION main content not found."
+        );
         return;
     }
+
+    stagePanels = [];
+
+    /*
+       IMPORTANT:
+       We only move the actual stage sections.
+       We do NOT clear the main container.
+       Other elements, dialogs and overlays remain intact.
+    */
 
     const originalSections = new Map();
 
@@ -164,18 +218,36 @@ function buildStagePanels() {
             if (section) {
                 originalSections.set(id, section);
             } else {
-                console.warn(`BATVISION section missing: ${id}`);
+                console.warn(
+                    `BATVISION section missing: ${id}`
+                );
             }
         });
     });
 
-    main.replaceChildren();
+    // Remove old generated panels if initialised again.
+    main.querySelectorAll(
+        ".bv-stage-panel"
+    ).forEach(panel => panel.remove());
 
     BATVISION_STAGES.forEach((stage, index) => {
-        const panel = createElement("div", "bv-stage-panel");
+        const panel = createElement(
+            "div",
+            "bv-stage-panel"
+        );
 
         panel.dataset.stage = index;
-        panel.setAttribute("aria-label", stage.title);
+        panel.setAttribute(
+            "aria-label",
+            stage.title
+        );
+
+        panel.setAttribute(
+            "role",
+            "region"
+        );
+
+        panel.hidden = true;
 
         stage.sections.forEach(id => {
             const section = originalSections.get(id);
@@ -184,6 +256,8 @@ function buildStagePanels() {
                 panel.append(section);
             }
         });
+
+        /* Stage navigation controls */
 
         const controls = createElement(
             "div",
@@ -206,7 +280,7 @@ function buildStagePanels() {
         const continueButton = createElement(
             "button",
             "bv-continue-button",
-            stage.next + " →"
+            `${stage.next} →`
         );
 
         continueButton.type = "button";
@@ -219,7 +293,11 @@ function buildStagePanels() {
             }
         });
 
-        controls.append(backButton, continueButton);
+        controls.append(
+            backButton,
+            continueButton
+        );
+
         panel.append(controls);
 
         stagePanels.push(panel);
@@ -246,7 +324,14 @@ function showStage(index, options = {}) {
         const isActive = panelIndex === index;
 
         panel.hidden = !isActive;
-        panel.classList.toggle("is-active", isActive);
+
+        // Explicit display protects against conflicting CSS.
+        panel.style.display = isActive ? "" : "none";
+
+        panel.classList.toggle(
+            "is-active",
+            isActive
+        );
     });
 
     stageButtons.forEach((button, buttonIndex) => {
@@ -261,7 +346,10 @@ function showStage(index, options = {}) {
         );
 
         if (buttonIndex === index) {
-            button.setAttribute("aria-current", "step");
+            button.setAttribute(
+                "aria-current",
+                "step"
+            );
         } else {
             button.removeAttribute("aria-current");
         }
@@ -304,49 +392,93 @@ function showStage(index, options = {}) {
 }
 
 /* ---------------------------------------------------------
-   KEEP EXISTING INTERNAL LINKS WORKING
+   INTERNAL LINK NAVIGATION
 --------------------------------------------------------- */
 
 function connectStageLinks() {
-    document.addEventListener("click", event => {
-        const link = event.target.closest('a[href^="#"]');
+    // Capture phase prevents conflicts with existing link handlers.
+    document.addEventListener(
+        "click",
+        event => {
+            const target = event.target;
 
-        if (!link) return;
+            if (!(target instanceof Element)) {
+                return;
+            }
 
-        const targetId = link.getAttribute("href").slice(1);
+            const link = target.closest(
+                'a[href^="#"]'
+            );
 
-        if (!targetId) return;
+            if (!link) return;
 
-        const stageIndex = BATVISION_STAGES.findIndex(
-            stage => stage.sections.includes(targetId)
-        );
+            const href = link.getAttribute("href");
 
-        if (stageIndex === -1) return;
+            if (!href || href === "#") return;
 
-        event.preventDefault();
+            const targetId = href.slice(1);
 
-        showStage(stageIndex);
+            const stageIndex = BATVISION_STAGES.findIndex(
+                stage => stage.sections.includes(targetId)
+            );
 
-        history.replaceState(
-            null,
-            "",
-            `#${targetId}`
-        );
-    });
+            if (stageIndex === -1) return;
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            showStage(stageIndex);
+
+            history.replaceState(
+                null,
+                "",
+                `#${targetId}`
+            );
+
+            // Scroll to the requested section after revealing its stage.
+            requestAnimationFrame(() => {
+                const destination = document.getElementById(
+                    targetId
+                );
+
+                if (destination) {
+                    destination.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                }
+            });
+        },
+        true
+    );
 }
 
 /* ---------------------------------------------------------
-   EVENT QR CODE
+   EVENT ACCESS QR CODE
 --------------------------------------------------------- */
 
 function buildEventQR() {
+    const existing = document.getElementById(
+        "bv-event-qr-code"
+    );
+
+    if (existing) return;
+
     const hero = document.querySelector(
         "#home .hero-content"
     );
 
-    if (!hero) return;
+    if (!hero) {
+        console.warn(
+            "BATVISION hero section not found."
+        );
+        return;
+    }
 
-    const card = createElement("div", "bv-event-qr-card");
+    const card = createElement(
+        "div",
+        "bv-event-qr-card"
+    );
 
     const information = createElement(
         "div",
@@ -371,9 +503,16 @@ function buildEventQR() {
         "Scan this event QR code with your phone to open the BATVISION website."
     );
 
-    information.append(eyebrow, heading, description);
+    information.append(
+        eyebrow,
+        heading,
+        description
+    );
 
-    const qrArea = createElement("div", "bv-event-qr-area");
+    const qrArea = createElement(
+        "div",
+        "bv-event-qr-area"
+    );
 
     const qrContainer = createElement(
         "div",
@@ -391,32 +530,54 @@ function buildEventQR() {
     download.type = "button";
 
     download.addEventListener("click", () => {
-        downloadQR(qrContainer, "BATVISION-event-QR.png");
+        downloadQR(
+            qrContainer,
+            "BATVISION-event-QR.png"
+        );
     });
 
-    qrArea.append(qrContainer, download);
-    card.append(information, qrArea);
+    qrArea.append(
+        qrContainer,
+        download
+    );
 
-    const actions = hero.querySelector(".hero-actions");
+    card.append(
+        information,
+        qrArea
+    );
+
+    const actions = hero.querySelector(
+        ".hero-actions"
+    );
 
     if (actions) {
-        actions.insertAdjacentElement("afterend", card);
+        actions.insertAdjacentElement(
+            "afterend",
+            card
+        );
     } else {
         hero.append(card);
     }
 
-    if (typeof QRCode !== "undefined") {
-        new QRCode(qrContainer, {
-            text: window.location.origin + window.location.pathname,
+    const QRLibrary = window.QRCode;
+
+    if (typeof QRLibrary === "function") {
+        new QRLibrary(qrContainer, {
+            text:
+                window.location.origin +
+                window.location.pathname,
+
             width: 180,
             height: 180,
+
             colorDark: "#07111f",
             colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.H
+
+            correctLevel: QRLibrary.CorrectLevel.H
         });
     } else {
         qrContainer.textContent =
-            "QR library unavailable. Reload the page.";
+            "QR library unavailable. Please reload the page.";
     }
 }
 
@@ -431,9 +592,17 @@ function addPlayerQRDownload() {
 
     if (!qrContainer) return;
 
-    const card = qrContainer.closest(".player-qr-card");
+    const card = qrContainer.closest(
+        ".player-qr-card"
+    );
 
-    if (!card || card.querySelector("#bv-player-qr-download")) {
+    if (!card) return;
+
+    if (
+        card.querySelector(
+            "#bv-player-qr-download"
+        )
+    ) {
         return;
     }
 
@@ -447,35 +616,58 @@ function addPlayerQRDownload() {
     button.type = "button";
 
     button.addEventListener("click", () => {
-        downloadQR(qrContainer, "BATVISION-player-QR.png");
+        downloadQR(
+            qrContainer,
+            "BATVISION-player-QR.png"
+        );
     });
 
-    qrContainer.insertAdjacentElement("afterend", button);
+    qrContainer.insertAdjacentElement(
+        "afterend",
+        button
+    );
 
     const note = createElement(
         "p",
         "bv-qr-note",
-        "Player QR profiles require the shared database for access from other devices. Local demo profiles are stored only in this browser."
+        "Player QR profiles require a shared database for access from other devices. Local demo profiles are stored only in this browser."
     );
 
-    button.insertAdjacentElement("afterend", note);
+    button.insertAdjacentElement(
+        "afterend",
+        note
+    );
 }
 
 /* ---------------------------------------------------------
-   DOWNLOAD A QR CODE IMAGE
+   DOWNLOAD QR IMAGE
 --------------------------------------------------------- */
 
 function downloadQR(container, filename) {
-    const canvas = container.querySelector("canvas");
+    if (!container) return;
+
+    const canvas = container.querySelector(
+        "canvas"
+    );
 
     if (canvas) {
-        const link = document.createElement("a");
+        try {
+            const link = document.createElement("a");
 
-        link.download = filename;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
+            link.download = filename;
+            link.href = canvas.toDataURL("image/png");
 
-        return;
+            document.body.append(link);
+            link.click();
+            link.remove();
+
+            return;
+        } catch (error) {
+            console.error(
+                "Could not download QR canvas:",
+                error
+            );
+        }
     }
 
     const image = container.querySelector("img");
@@ -485,7 +677,10 @@ function downloadQR(container, filename) {
 
         link.download = filename;
         link.href = image.src;
+
+        document.body.append(link);
         link.click();
+        link.remove();
 
         return;
     }
@@ -496,7 +691,7 @@ function downloadQR(container, filename) {
 }
 
 /* ---------------------------------------------------------
-   WATCH FOR PLAYER PROFILE UPDATES
+   WATCH FOR PLAYER QR UPDATES
 --------------------------------------------------------- */
 
 function watchPlayerQR() {
@@ -504,7 +699,12 @@ function watchPlayerQR() {
         "player-qr-code"
     );
 
-    if (!container) return;
+    if (!container) {
+        console.warn(
+            "Player QR container not found."
+        );
+        return;
+    }
 
     const observer = new MutationObserver(() => {
         addPlayerQRDownload();
@@ -519,25 +719,44 @@ function watchPlayerQR() {
 }
 
 /* ---------------------------------------------------------
-   INITIALISE
+   INITIALISE BATVISION STAGES
 --------------------------------------------------------- */
 
 function initialiseBATVISIONStages() {
+    const main = document.getElementById(
+        "main-content"
+    );
+
+    if (!main) {
+        console.error(
+            "Cannot initialise BATVISION stages: #main-content is missing."
+        );
+        return;
+    }
+
     buildStageNavigation();
     buildStagePanels();
     connectStageLinks();
     buildEventQR();
     watchPlayerQR();
 
-    const playerQRLink = location.hash.startsWith("#player=");
+    // Player QR links open the results stage.
+    const playerQRLink =
+        location.hash.startsWith("#player=");
 
     showStage(
         playerQRLink ? 5 : 0,
         { keepScroll: true }
     );
 
-    console.log("BATVISION staged experience ready.");
+    console.log(
+        "BATVISION staged experience ready."
+    );
 }
+
+/* ---------------------------------------------------------
+   START WHEN THE PAGE IS READY
+--------------------------------------------------------- */
 
 if (document.readyState === "loading") {
     document.addEventListener(
@@ -548,4 +767,3 @@ if (document.readyState === "loading") {
 } else {
     initialiseBATVISIONStages();
 }
-
