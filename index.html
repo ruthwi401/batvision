@@ -131,7 +131,7 @@
 
                 <div class="connection-pill">
                     <span class="connection-dot"></span>
-                    <span>DEMO MODE</span>
+                    <span id="cloud-status-label">CONNECTING...</span>
                 </div>
 
                 <a href="#admin" class="nav-admin-btn">
@@ -1130,8 +1130,8 @@
                         <span class="shot-entry-icon">⚡</span>
 
                         <div>
-                            <h3>Demo shot recorder</h3>
-                            <p>Manual test entry</p>
+                            <h3>Official score entry</h3>
+                            <p>Operator-authorised competition recording</p>
                         </div>
 
                     </div>
@@ -1173,7 +1173,7 @@
                         <div class="form-group">
 
                             <label for="shot-score">
-                                Demo Performance Score
+                                Official Batting Score (0–100)
                             </label>
 
                             <input
@@ -1202,10 +1202,27 @@
 
                         </div>
 
+                        <div class="form-group">
+                            <label for="operator-pin">Operator PIN *</label>
+                            <input
+                                type="password"
+                                id="operator-pin"
+                                name="operatorPin"
+                                minlength="6"
+                                maxlength="20"
+                                inputmode="numeric"
+                                autocomplete="off"
+                                placeholder="Enter private operator PIN"
+                                required
+                            >
+                            <small class="field-help">The PIN is checked by Supabase and is not saved in this browser.</small>
+                        </div>
+
+
                         <button type="submit"
                                 class="primary-btn">
 
-                            SAVE DEMO SHOT →
+                            SAVE OFFICIAL SCORE →
 
                         </button>
 
@@ -1216,9 +1233,7 @@
                         <span>⚠</span>
 
                         <p>
-                            This is a manual demonstration tool.
-                            Values entered here are not real sensor
-                            readings or verified physical measurements.
+                            Scores are entered by the event operator. MPU6050 movement measurements are stored separately and are not converted into force, ball distance or contact position.
                         </p>
 
                     </div>
@@ -1614,7 +1629,7 @@
 
                             <div>
                                 <span>CONNECTION</span>
-                                <strong>PLANNED BLUETOOTH</strong>
+                                <strong>2.4 GHz WI-FI</strong>
                             </div>
 
                         </div>
@@ -1631,8 +1646,8 @@
                                 📐
                             </span>
 
-                            <span class="hardware-status offline">
-                                NOT CONNECTED
+                            <span class="hardware-status offline" id="mpu-status-badge">
+                                WAITING
                             </span>
 
                         </div>
@@ -1672,8 +1687,8 @@
                                 🔵
                             </span>
 
-                            <span class="hardware-status offline">
-                                NOT CONNECTED
+                            <span class="hardware-status offline" id="wireless-status-badge">
+                                OFFLINE
                             </span>
 
                         </div>
@@ -1683,20 +1698,20 @@
                         </h3>
 
                         <p>
-                            Planned Bluetooth communication between
-                            the ESP32 and the laptop.
+                            Direct 2.4 GHz Wi-Fi communication from the
+                            ESP32 to the secure BATVISION cloud service.
                         </p>
 
                         <div class="hardware-details">
 
                             <div>
                                 <span>DEVICE LINK</span>
-                                <strong>ESP32 → LAPTOP</strong>
+                                <strong>ESP32 → SUPABASE</strong>
                             </div>
 
                             <div>
                                 <span>ONLINE RECORDS</span>
-                                <strong>FUTURE DATABASE</strong>
+                                <strong>CLOUD DATABASE</strong>
                             </div>
 
                         </div>
@@ -1735,7 +1750,7 @@
 
                             <strong id="accel-x">--</strong>
 
-                            <small>m/s²</small>
+                            <small>g</small>
 
                         </div>
 
@@ -1791,10 +1806,15 @@
 
                     </div>
 
+                    <div class="movement-status-line">
+                        <span class="movement-label">MOVEMENT STATUS</span>
+                        <strong id="movement-status">WAITING FOR SENSOR DATA</strong>
+                    </div>
+
                     <p class="sensor-disclaimer">
-                        No live sensor measurements are available
-                        until the physical device is connected.
+                        Sensor values are shown only after a recent reading is received from the registered ESP32.
                     </p>
+
 
                 </div>
 
@@ -1837,7 +1857,7 @@
                     </h2>
 
                     <p>
-                        Manage the local demonstration records.
+                        Manage shared competition records stored in Supabase.
                     </p>
 
                 </div>
@@ -1893,7 +1913,7 @@
                         </div>
 
                         <span class="admin-label">
-                            DEMO DATABASE
+                            SUPABASE RECORDS
                         </span>
 
                     </div>
@@ -1959,10 +1979,7 @@
                     <span>🔐</span>
 
                     <p>
-                        This is a local demonstration dashboard.
-                        A secure administrator login, database
-                        permissions and protected records will be
-                        implemented with the backend.
+                        Player and shot records are read through a protected server API. Official score entry requires the private operator PIN configured in Supabase. Never place service-role or secret keys in this website.
                     </p>
 
                 </div>
@@ -2063,8 +2080,7 @@
                             </h3>
 
                             <p>
-                                Establish Bluetooth communication
-                                and receive real sensor data.
+                                Send real MPU6050 readings from the ESP32 to Supabase over Wi-Fi.
                             </p>
 
                         </div>
@@ -2088,9 +2104,7 @@
                             </h3>
 
                             <p>
-                                Develop calibrated impact estimates,
-                                additional sensing and advanced
-                                performance insights.
+                                Develop tested swing indicators from calibrated acceleration and gyroscope measurements. Unsupported physical measurements remain excluded.
                             </p>
 
                         </div>
