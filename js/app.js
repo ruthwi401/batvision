@@ -46,6 +46,149 @@ const BATVISION = {
     }
 };
 
+const BATVISION_API_BASE = "https://vlkuobjqnjipojvudcyj.supabase.co/functions/v1/batvision-api";
+const BATVISION_PUBLISHABLE_KEY = "sb_publishable_Z2elsD7f7JmgQU5_FLu1LA_RI5dmPP0";
+
+async function batvisionAPI(path, options = {}) {
+    const headers = {
+        "Content-Type": "application/json",
+        "apikey": BATVISION_PUBLISHABLE_KEY,
+        "Authorization": `Bearer ${BATVISION_PUBLISHABLE_KEY}`,
+        ...(options.adminPin ? { "x-admin-pin": options.adminPin } : {})
+    };
+
+    const response = await fetch(`${BATVISION_API_BASE}${path}`, {
+        method: options.method || "GET",
+        headers,
+        body: options.body ? JSON.stringify(options.body) : undefined,
+        cache: "no-store"
+    });
+
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(payload.error || `BATVISION server error (${response.status})`);
+    }
+    return payload;
+}
+
+function setCloudStatus(online, label) {
+    const labelElement = getElement("cloud-status-label");
+    const dot = document.querySelector(".connection-dot");
+    if (labelElement) labelElement.textContent = label;
+    if (dot) {
+        dot.classList.toggle("online", online);
+        dot.classList.toggle("offline", !online);
+    }
+}
+
+let cloudConnected = false;
+let activeSessions = {};
+let cloudRefreshBusy = false;
+
+async function refreshHardwarePanel() {
+    try {
+        const data = await batvisionAPI("/hardware");
+        const deviceBadge = getElement("esp32-status-badge");
+        const sensorBadge = getElement("mpu-status-badge");
+        const wirelessBadge = getElement("wireless-status-badge");
+        const readingBadge = document.querySelector(".sensor-demo-badge");
+
+        const setBadge = (element, online, yes, no) => {
+            if (!element) return;
+            element.textContent = online ? yes : no;
+            element.classList.toggle("online", online);
+            element.classList.toggle("offline", !online);
+        };
+
+        setBadge(deviceBadge, data.device_online, "ONLINE", "OFFLINE");
+        setBadge(sensorBadge, data.sensor_online, "READING", "WAITING");
+        setBadge(wirelessBadge, data.device_online, "WI-FI LINK", "OFFLINE");
+        setBadge(readingBadge, data.sensor_online, "LIVE DATA", "WAITING FOR DEVICE");
+
+        const reading = data.reading;
+        const axes = [
+            ["accel-x", "accel_x_g", "g"],
+            ["accel-y", "accel_y_g", "g"],
+            ["accel-z", "accel_z_g", "g"],
+            ["gyro-x", "gyro_x_dps", "°/s"],
+            ["gyro-y", "gyro_y_dps", "°/s"],
+            ["gyro-z", "gyro_z_dps", "°/s"]
+        ];
+
+        axes.forEach(([elementId, field]) => {
+            const value = reading?.[field];
+            setText(elementId, Number.isFinite(Number(value)) ? Number(value).toFixed(3) : "--");
+        });
+
+        const movement = reading?.movement_detected;
+        setText("hardware-status", data.sensor_online
+            ? `Live MPU6050 readings received at ${formatDate(reading.recorded_at)}.`
+            : data.device_online
+                ? "ESP32 is online. Waiting for the next sensor reading."
+                : "No recent ESP32 heartbeat. The device may be disconnected or not yet running the cloud firmware.");
+
+        const movementText = getElement("movement-status");
+        if (movementText) movementText.textContent =
+            reading ? (movement ? "MOVEMENT DETECTED" : "NO MOVEMENT DETECTED") : "WAITING FOR SENSOR DATA";
+    } catch (error) {
+        console.warn("BATVISION hardware refresh:", error.message);
+        setText("hardware-status", "Could not reach the BATVISION hardware service.");
+    }
+}
+
+async function loadCloudData(options = {}) {
+    if (cloudRefreshBusy) return false;
+    cloudRefreshBusy = true;
+
+    try {
+        const data = await batvisionAPI("/players");
+        players = (data.players || []).map(row => ({
+            id: row.id,
+            name: row.name,
+            category: row.category,
+            createdAt: row.created_at
+        }));
+
+        shots = (data.shots || []).map(row => ({
+            id: row.id,
+            playerID: row.player_id,
+            playerName: row.player_name || "",
+            category: row.category || "",
+            ballNumber: Number(row.ball_number),
+            score: Number(row.score),
+            notes: row.notes || "",
+            source: row.source || "operator-entry",
+            createdAt: row.created_at,
+            sessionID: row.session_id
+        }));
+
+        activeSessions = {};
+        (data.sessions || []).forEach(session => {
+            if (session.status === "in_progress" &&
+                !activeSessions[session.player_id]) {
+                activeSessions[session.player_id] = session;
+            }
+        });
+
+        cloudConnected = true;
+        setCloudStatus(true, "CLOUD CONNECTED");
+        renderAll();
+        checkPlayerURL();
+        await refreshHardwarePanel();
+        return true;
+    } catch (error) {
+        cloudConnected = false;
+        setCloudStatus(false, "CLOUD OFFLINE");
+        console.error("BATVISION cloud sync failed:", error);
+        if (!options.silent) {
+            showNotification("Cloud connection failed: " + error.message, "error");
+        }
+        return false;
+    } finally {
+        cloudRefreshBusy = false;
+    }
+}
+
 /* =========================================================
    2. DOM HELPERS
 ========================================================= */
@@ -125,19 +268,11 @@ function writeStorage(key, value) {
     }
 }
 
-let players = readStorage(BATVISION.storage.players);
-let shots = readStorage(BATVISION.storage.shots);
+let players = [];
+let shots = [];
 
-if (!Array.isArray(players)) players = [];
-if (!Array.isArray(shots)) shots = [];
-
-function savePlayers() {
-    return writeStorage(BATVISION.storage.players, players);
-}
-
-function saveShots() {
-    return writeStorage(BATVISION.storage.shots, shots);
-}
+function savePlayers() { return false; }
+function saveShots() { return false; }
 
 /* =========================================================
    4. NOTIFICATION SYSTEM
@@ -341,12 +476,15 @@ function updateCategoryRules() {
    9. PLAYER REGISTRATION
 ========================================================= */
 
-function registerPlayer(event) {
+
+async function registerPlayer(event) {
     event.preventDefault();
 
+    const form = getElement("registration-form");
     const nameInput = getElement("player-name");
     const categoryInput = getElement("player-category");
     const message = getElement("registration-message");
+    const submitButton = form?.querySelector('button[type="submit"]');
 
     if (!nameInput || !categoryInput) return;
 
@@ -357,61 +495,59 @@ function registerPlayer(event) {
         showNotification("Enter a name between 2 and 40 characters.", "error");
         return;
     }
-
     if (!["student", "parent"].includes(category)) {
         showNotification("Please choose a valid category.", "error");
         return;
     }
 
-    const duplicate = players.some(player =>
+    if (players.some(player =>
         player.name.toLowerCase() === name.toLowerCase() &&
         player.category === category
-    );
-
-    if (duplicate) {
-        showNotification(
-            "A player with this name is already registered in this category.",
-            "error"
-        );
+    )) {
+        showNotification("This name is already registered in this category.", "error");
         return;
     }
 
-    const player = {
-        id: createID("BV"),
-        name,
-        category,
-        createdAt: new Date().toISOString()
-    };
-
-    players.push(player);
-
-    if (!savePlayers()) {
-        players = players.filter(item => item.id !== player.id);
-        return;
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.dataset.originalText = submitButton.textContent;
+        submitButton.textContent = "REGISTERING...";
     }
 
-    if (message) {
-        message.textContent =
-            `Welcome ${player.name}! Your player profile has been created.`;
-    }
+    try {
+        const result = await batvisionAPI("/register", {
+            method: "POST",
+            body: { name, category }
+        });
 
-    getElement("registration-form").reset();
+        await loadCloudData({ silent: true });
+        activePlayerID = result.player.id;
+        showPlayerProfile(activePlayerID);
 
-    updateCategoryRules();
-    populatePlayerSelects();
-    renderAll();
+        if (message) {
+            message.textContent =
+                `Welcome ${result.player.name}! Your cloud player profile is ready. You have ${result.balls_allowed} ${result.balls_allowed === 1 ? "ball" : "balls"}.`;
+        }
 
-    showPlayerProfile(player.id);
+        form.reset();
+        updateCategoryRules();
+        populatePlayerSelects();
+        renderAll();
+        showPlayerProfile(activePlayerID);
+        showNotification(`${result.player.name} registered successfully in BATVISION Cloud!`);
 
-    showNotification(`${player.name} registered successfully!`);
-
-    const dashboard = getElement("player-dashboard");
-
-    if (dashboard) {
-        dashboard.scrollIntoView({
+        getElement("player-dashboard")?.scrollIntoView({
             behavior: "smooth",
             block: "start"
         });
+    } catch (error) {
+        showNotification(error.message, "error");
+        if (message) message.textContent = error.message;
+    } finally {
+        if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = submitButton.dataset.originalText || "REGISTER PLAYER";
+        }
     }
 }
 
@@ -431,6 +567,7 @@ function populatePlayerSelects() {
     `;
 
     players
+        .filter(player => activeSessions[player.id]?.status === "in_progress")
         .slice()
         .sort((a, b) => a.name.localeCompare(b.name))
         .forEach(player => {
@@ -494,71 +631,71 @@ function updateBallSelect() {
    11. DEMO SHOT RECORDING
 ========================================================= */
 
-function recordShot(event) {
+
+async function recordShot(event) {
     event.preventDefault();
 
     const playerID = getElement("shot-player")?.value;
     const ballNumber = Number(getElement("shot-number")?.value);
     const score = Number(getElement("shot-score")?.value);
     const notes = getElement("shot-notes")?.value.trim() || "";
-
+    const adminPin = getElement("operator-pin")?.value || "";
     const player = getPlayer(playerID);
+    const session = activeSessions[playerID];
 
-    if (!player) {
-        showNotification("Please select a registered player.", "error");
+    if (!player || !session) {
+        showNotification("Choose a player with an active batting session.", "error");
         return;
     }
-
     if (!Number.isInteger(ballNumber) ||
         ballNumber < 1 ||
         ballNumber > getPlayerBallLimit(player)) {
-        showNotification("Invalid ball number.", "error");
+        showNotification("Invalid ball number for this category.", "error");
         return;
     }
-
     if (!Number.isFinite(score) || score < 0 || score > 100) {
         showNotification("Score must be between 0 and 100.", "error");
         return;
     }
-
-    const existingShot = shots.some(shot =>
-        shot.playerID === playerID &&
-        shot.ballNumber === ballNumber
-    );
-
-    if (existingShot) {
-        showNotification("This ball has already been recorded.", "error");
+    if (adminPin.length < 6) {
+        showNotification("Enter the operator PIN to save an official score.", "error");
         return;
     }
 
-    const shot = {
-        id: createID("SHOT"),
-        playerID,
-        playerName: player.name,
-        category: player.category,
-        ballNumber,
-        score,
-        notes,
-        source: "manual-demo",
-        createdAt: new Date().toISOString()
-    };
-
-    shots.push(shot);
-
-    if (!saveShots()) {
-        shots = shots.filter(item => item.id !== shot.id);
-        return;
+    const submit = getElement("shot-form")?.querySelector('button[type="submit"]');
+    if (submit) {
+        submit.disabled = true;
+        submit.textContent = "SAVING SCORE...";
     }
 
-    getElement("shot-form").reset();
+    try {
+        const result = await batvisionAPI("/record-shot", {
+            method: "POST",
+            adminPin,
+            body: {
+                session_id: session.id,
+                ball_number: ballNumber,
+                score,
+                notes
+            }
+        });
 
-    populatePlayerSelects();
-    renderAll();
-    showPlayerProfile(playerID);
-
-    showNotification(
-        `Ball ${ballNumber} saved for ${player.name}.`
-    );
+        getElement("shot-form")?.reset();
+        await loadCloudData({ silent: true });
+        showNotification(
+            result.session_completed
+                ? `Competition complete! Verified average score: ${Number(result.performance_score).toFixed(2)}.`
+                : `Ball ${ballNumber} saved. ${result.balls_recorded}/${result.balls_allowed} balls recorded.`
+        );
+        showPlayerProfile(playerID);
+    } catch (error) {
+        showNotification(error.message, "error");
+    } finally {
+        if (submit) {
+            submit.disabled = false;
+            submit.textContent = "SAVE OFFICIAL SCORE →";
+        }
+    }
 }
 
 /* =========================================================
@@ -1074,12 +1211,6 @@ function renderAdmin() {
                                 VIEW
                             </button>
 
-                            <button
-                                type="button"
-                                class="danger-btn"
-                                data-delete-player="${escapeHTML(player.id)}">
-                                DELETE
-                            </button>
                         </div>
                     </article>
                 `;
@@ -1284,17 +1415,12 @@ async function clearDemoData() {
    22. HARDWARE STATUS
 ========================================================= */
 
-function connectHardware() {
-    showNotification(
-        "Hardware connection is not implemented yet. The ESP32 Bluetooth integration will be added after the device is programmed.",
-        "warning"
-    );
 
-    setText(
-        "hardware-status",
-        "Waiting for ESP32 Bluetooth integration."
-    );
+async function connectHardware() {
+    setText("hardware-status", "Checking the ESP32 and MPU6050...");
+    await refreshHardwarePanel();
 }
+
 
 /* =========================================================
    23. NAVIGATION AND PAGE EFFECTS
@@ -1441,7 +1567,9 @@ function initialiseEvents() {
         ?.addEventListener("click", exportShotsCSV);
 
     getElement("clear-demo-btn")
-        ?.addEventListener("click", clearDemoData);
+        ?.addEventListener("click", () => {
+            showNotification("Cloud records are protected. Use an authorised operator workflow for any record correction.", "warning");
+        });
 
     getElement("connect-hardware-btn")
         ?.addEventListener("click", connectHardware);
@@ -1513,7 +1641,9 @@ function initialiseBATVISION() {
 
     updateCategoryRules();
     renderAll();
-    checkPlayerURL();
+    setCloudStatus(false, "CONNECTING...");
+    loadCloudData();
+    window.setInterval(() => loadCloudData({ silent: true }), 12000);
 
     console.log("BATVISION is ready.");
 }
