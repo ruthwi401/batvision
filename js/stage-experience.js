@@ -434,7 +434,7 @@ function addPlayerQRDownload() {
     const note = createElement(
         "p",
         "bv-qr-note",
-        "Player QR profiles require a shared database to open on other devices. Local demo profiles are stored only in this browser."
+        "Player QR profiles open shared records stored in the BATVISION cloud."
     );
 
     button.insertAdjacentElement("afterend", note);
