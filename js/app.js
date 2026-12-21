@@ -109,7 +109,9 @@ async function refreshHardwarePanel() {
             ["accel-z", "accel_z_g", "g"],
             ["gyro-x", "gyro_x_dps", "°/s"],
             ["gyro-y", "gyro_y_dps", "°/s"],
-            ["gyro-z", "gyro_z_dps", "°/s"]
+            ["gyro-z", "gyro_z_dps", "°/s"],
+            ["accel-magnitude", "acceleration_magnitude_g", "g"],
+            ["gyro-magnitude", "rotation_magnitude_dps", "°/s"]
         ];
 
         axes.forEach(([elementId, field]) => {
@@ -1618,6 +1620,7 @@ function initialiseBATVISION() {
     setCloudStatus(false, "CONNECTING...");
     loadCloudData();
     window.setInterval(() => loadCloudData({ silent: true }), 12000);
+    window.setInterval(() => refreshHardwarePanel(), 2500);
 
     console.log("BATVISION is ready.");
 }
