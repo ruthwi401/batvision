@@ -1,15 +1,15 @@
 
 /* =========================================================
    BATVISION — APPLICATION ENGINE
-   Version 1.0
-   Local demonstration edition
+   Version 2.0
+   Supabase cloud edition
 
    Features:
    - Player registration
    - Student: exactly 1 ball
    - Parent: exactly 3 balls
    - Player dashboard
-   - Manual demo shot recording
+   - Operator-authorised official shot scoring
    - Separate category leaderboards
    - Top-three podium
    - Big-screen competition mode
@@ -17,11 +17,12 @@
    - Analytics and charts
    - Admin player management
    - CSV exports
-   - Local browser storage
+   - Shared Supabase cloud records
 
-   IMPORTANT:
-   This is a local demo. It does not yet connect to
-   Supabase or receive real ESP32 sensor measurements.
+   CLOUD MODE:
+   Player and competition records are loaded from the BATVISION
+   Supabase server API. Live hardware data appears only when the
+   registered ESP32 sends real MPU6050 readings.
 ========================================================= */
 
 "use strict";
@@ -31,11 +32,7 @@
 ========================================================= */
 
 const BATVISION = {
-    version: "1.0",
-    storage: {
-        players: "batvision_players_v1",
-        shots: "batvision_shots_v1"
-    },
+    version: "2.0",
     ballLimits: {
         student: 1,
         parent: 3
@@ -244,35 +241,8 @@ function createID(prefix = "BV") {
    3. LOCAL STORAGE
 ========================================================= */
 
-function readStorage(key) {
-    try {
-        const stored = localStorage.getItem(key);
-        return stored ? JSON.parse(stored) : [];
-    } catch (error) {
-        console.error("BATVISION storage read error:", error);
-        return [];
-    }
-}
-
-function writeStorage(key, value) {
-    try {
-        localStorage.setItem(key, JSON.stringify(value));
-        return true;
-    } catch (error) {
-        console.error("BATVISION storage write error:", error);
-        showNotification(
-            "Could not save data. Check your browser storage.",
-            "error"
-        );
-        return false;
-    }
-}
-
 let players = [];
 let shots = [];
-
-function savePlayers() { return false; }
-function saveShots() { return false; }
 
 /* =========================================================
    4. NOTIFICATION SYSTEM
@@ -484,9 +454,14 @@ async function registerPlayer(event) {
     const nameInput = getElement("player-name");
     const categoryInput = getElement("player-category");
     const message = getElement("registration-message");
+    const consentInput = getElement("privacy-consent");
     const submitButton = form?.querySelector('button[type="submit"]');
 
     if (!nameInput || !categoryInput) return;
+    if (!consentInput?.checked) {
+        showNotification("Please agree to the privacy notice before registering.", "error");
+        return;
+    }
 
     const name = nameInput.value.trim();
     const category = categoryInput.value;
@@ -776,7 +751,7 @@ function renderPlayerShotHistory(playerID) {
                     <div class="shot-history-details">
                         <strong>Ball ${shot.ballNumber}</strong>
                         <small>${escapeHTML(formatDate(shot.createdAt))}</small>
-                        <small>MANUAL DEMO ENTRY</small>
+                        <small>OFFICIAL OPERATOR SCORE</small>
                         ${shot.notes ? `<p>${escapeHTML(shot.notes)}</p>` : ""}
                     </div>
 
@@ -810,8 +785,7 @@ function generatePlayerQR(player) {
 
     /*
        This QR encodes a link to this player's ID.
-       Local browser data is NOT shared between devices.
-       Cross-device profiles will work after database integration.
+       Player identity and records are loaded from Supabase.
     */
 
     const playerURL = new URL(window.location.href);
