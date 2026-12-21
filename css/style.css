@@ -2761,3 +2761,23 @@ textarea:disabled {
 /* ============================================================
    END OF MAIN BATVISION DESIGN SYSTEM
    ============================================================ */
+
+
+/* Player consent */
+.consent-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 18px 0 10px;
+    color: var(--text-secondary, #cbd5e1);
+    font-size: .92rem;
+    line-height: 1.55;
+    cursor: pointer;
+}
+.consent-row input {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+    margin-top: 2px;
+    accent-color: #22d3ee;
+}
