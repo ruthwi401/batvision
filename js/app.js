@@ -605,7 +605,7 @@ function updateBallSelect() {
 }
 
 /* =========================================================
-   11. DEMO SHOT RECORDING
+   11. OFFICIAL SCORE RECORDING
 ========================================================= */
 
 
@@ -999,7 +999,7 @@ function renderShotOverview() {
 
     if (!shots.length) {
         container.innerHTML = `
-            <p class="empty-message">No demo shots recorded yet.</p>
+            <p class="empty-message">No official batting scores recorded yet.</p>
         `;
         return;
     }
