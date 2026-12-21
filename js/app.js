@@ -1195,76 +1195,6 @@ function renderAdmin() {
     `;
 }
 
-async function deletePlayer(playerID) {
-    const player = getPlayer(playerID);
-
-    if (!player) return;
-
-    const confirmed = await confirmAction(
-        "Delete player?",
-        `Delete ${player.name} and all their shot records from this browser? This cannot be undone.`
-    );
-
-    if (!confirmed) return;
-
-    const oldPlayers = players;
-    const oldShots = shots;
-
-    players = players.filter(item => item.id !== playerID);
-    shots = shots.filter(item => item.playerID !== playerID);
-
-    if (!savePlayers() || !saveShots()) {
-        players = oldPlayers;
-        shots = oldShots;
-        savePlayers();
-        saveShots();
-
-        showNotification("Could not complete deletion.", "error");
-        return;
-    }
-
-    if (activePlayerID === playerID) {
-        activePlayerID = null;
-        resetPlayerDashboard();
-    }
-
-    populatePlayerSelects();
-    renderAll();
-
-    showNotification("Player and their demo records deleted.");
-}
-
-function resetPlayerDashboard() {
-    const profile = getElement("player-profile-content");
-
-    if (profile) {
-        profile.innerHTML = `
-            <div class="empty-state">
-                <div class="empty-icon">🏏</div>
-                <h3>Your profile awaits.</h3>
-                <p>Register a player to access their individual dashboard.</p>
-                <a href="#register" class="text-link">REGISTER NOW →</a>
-            </div>
-        `;
-    }
-
-    setText("player-balls-completed", "0");
-    setText("player-total-score", "0");
-    setText("player-average-score", "0");
-    setText("player-rank", "—");
-    setText("history-count", "0 SHOTS");
-
-    const history = getElement("player-shot-history");
-    if (history) {
-        history.innerHTML = `
-            <p class="empty-message">No shot records available yet.</p>
-        `;
-    }
-
-    const qr = getElement("player-qr-code");
-    if (qr) qr.innerHTML = "";
-}
-
 /* =========================================================
    20. CSV EXPORT
 ========================================================= */
@@ -1351,43 +1281,7 @@ function exportShotsCSV() {
    21. CLEAR DEMO DATA
 ========================================================= */
 
-async function clearDemoData() {
-    const confirmed = await confirmAction(
-        "Clear all demo data?",
-        "This permanently clears all locally stored players and shot records from this browser. Export anything you need first."
-    );
-
-    if (!confirmed) return;
-
-    const oldPlayers = players;
-    const oldShots = shots;
-
-    players = [];
-    shots = [];
-
-    const playersSaved = savePlayers();
-    const shotsSaved = saveShots();
-
-    if (!playersSaved || !shotsSaved) {
-        players = oldPlayers;
-        shots = oldShots;
-        savePlayers();
-        saveShots();
-
-        showNotification("Could not clear all data.", "error");
-        return;
-    }
-
-    activePlayerID = null;
-
-    resetPlayerDashboard();
-    populatePlayerSelects();
-    renderAll();
-
-    showNotification("All local demo data has been cleared.");
-}
-
-/* =========================================================
+async /* =========================================================
    22. HARDWARE STATUS
 ========================================================= */
 
@@ -1553,7 +1447,6 @@ function initialiseEvents() {
     getElement("admin-player-list")
         ?.addEventListener("click", event => {
             const viewButton = event.target.closest("[data-view-player]");
-            const deleteButton = event.target.closest("[data-delete-player]");
 
             if (viewButton) {
                 const playerID = viewButton.dataset.viewPlayer;
@@ -1562,10 +1455,6 @@ function initialiseEvents() {
                 getElement("player-dashboard")?.scrollIntoView({
                     behavior: "smooth"
                 });
-            }
-
-            if (deleteButton) {
-                deletePlayer(deleteButton.dataset.deletePlayer);
             }
         });
 
