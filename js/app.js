@@ -83,55 +83,76 @@ let activeSessions = {};
 let cloudRefreshBusy = false;
 
 async function refreshHardwarePanel() {
+    const setBadge = (element, online, yes, no) => {
+        if (!element) return;
+        element.textContent = online ? yes : no;
+        element.classList.toggle("online", Boolean(online));
+        element.classList.toggle("offline", !online);
+    };
+
     try {
-        const data = await batvisionAPI("/hardware");
-        const deviceBadge = getElement("esp32-status-badge");
-        const sensorBadge = getElement("mpu-status-badge");
-        const wirelessBadge = getElement("wireless-status-badge");
-        const readingBadge = document.querySelector(".sensor-demo-badge");
+        const [data, stats] = await Promise.all([
+            batvisionAPI("/hardware"),
+            batvisionAPI("/stats")
+        ]);
 
-        const setBadge = (element, online, yes, no) => {
-            if (!element) return;
-            element.textContent = online ? yes : no;
-            element.classList.toggle("online", online);
-            element.classList.toggle("offline", !online);
-        };
+        const deviceOnline = data.device_online === true;
+        const sensorOnline = data.sensor_online === true;
+        const reading = data.reading || null;
 
-        setBadge(deviceBadge, data.device_online, "ONLINE", "OFFLINE");
-        setBadge(sensorBadge, data.sensor_online, "READING", "WAITING");
-        setBadge(wirelessBadge, data.device_online, "WI-FI LINK", "OFFLINE");
-        setBadge(readingBadge, data.sensor_online, "LIVE DATA", "WAITING FOR DEVICE");
+        setBadge(getElement("esp32-status-badge"), deviceOnline, "ONLINE", "OFFLINE");
+        setBadge(getElement("mpu-status-badge"), sensorOnline, "READING", "WAITING");
+        setBadge(getElement("wireless-status-badge"), deviceOnline, "WI-FI LINK", "OFFLINE");
+        setBadge(document.querySelector(".sensor-demo-badge"), sensorOnline, "LIVE DATA", "WAITING FOR DEVICE");
 
-        const reading = data.reading;
         const axes = [
-            ["accel-x", "accel_x_g", "g"],
-            ["accel-y", "accel_y_g", "g"],
-            ["accel-z", "accel_z_g", "g"],
-            ["gyro-x", "gyro_x_dps", "°/s"],
-            ["gyro-y", "gyro_y_dps", "°/s"],
-            ["gyro-z", "gyro_z_dps", "°/s"],
-            ["accel-magnitude", "acceleration_magnitude_g", "g"],
-            ["gyro-magnitude", "rotation_magnitude_dps", "°/s"]
+            ["accel-x", "accel_x_g"],
+            ["accel-y", "accel_y_g"],
+            ["accel-z", "accel_z_g"],
+            ["gyro-x", "gyro_x_dps"],
+            ["gyro-y", "gyro_y_dps"],
+            ["gyro-z", "gyro_z_dps"],
+            ["accel-magnitude", "acceleration_magnitude_g"],
+            ["gyro-magnitude", "rotation_magnitude_dps"]
         ];
 
         axes.forEach(([elementId, field]) => {
-            const value = reading?.[field];
-            setText(elementId, Number.isFinite(Number(value)) ? Number(value).toFixed(3) : "--");
+            const value = reading ? Number(reading[field]) : NaN;
+            setText(elementId, Number.isFinite(value) ? value.toFixed(3) : "--");
         });
 
-        const movement = reading?.movement_detected;
-        setText("hardware-status", data.sensor_online
-            ? `Live MPU6050 readings received at ${formatDate(reading.recorded_at)}.`
-            : data.device_online
-                ? "ESP32 is online. Waiting for the next sensor reading."
-                : "No recent ESP32 heartbeat. The device may be disconnected or not yet running the cloud firmware.");
-
         const movementText = getElement("movement-status");
-        if (movementText) movementText.textContent =
-            reading ? (movement ? "MOVEMENT DETECTED" : "NO MOVEMENT DETECTED") : "WAITING FOR SENSOR DATA";
+        if (movementText) {
+            movementText.textContent = reading
+                ? (reading.movement_detected ? "MOVEMENT DETECTED" : "NO MOVEMENT DETECTED")
+                : "WAITING FOR SENSOR DATA";
+        }
+
+        const message = !deviceOnline
+            ? "ESP32 has not checked in yet. Power the board, connect it to the BATVISION hotspot and upload the firmware."
+            : !sensorOnline
+                ? "ESP32 is connected. Waiting for a fresh MPU6050 reading. Start a player session if the firmware uploads only during active sessions."
+                : `Live MPU6050 readings received at ${formatDate(reading.recorded_at)}.`;
+
+        setText("hardware-status", message);
+
+        let meta = getElement("hardware-live-meta");
+        if (!meta) {
+            meta = document.createElement("div");
+            meta.id = "hardware-live-meta";
+            meta.style.cssText = "margin-top:12px;color:#9fb4c9;font-size:11px;line-height:1.8;";
+            const status = getElement("hardware-status");
+            status?.insertAdjacentElement("afterend", meta);
+        }
+
+        const totalReadings = Number(stats.sensor_readings || 0);
+        meta.textContent = `Cloud readings stored: ${totalReadings.toLocaleString("en-IN")}  •  Last device heartbeat: ${formatDate(data.last_seen_at)}  •  Latest sensor sample: ${formatDate(reading?.recorded_at)}`;
+
     } catch (error) {
         console.warn("BATVISION hardware refresh:", error.message);
-        setText("hardware-status", "Could not reach the BATVISION hardware service.");
+        setText("hardware-status", "Hardware service temporarily unavailable. The website will retry automatically.");
+        const meta = getElement("hardware-live-meta");
+        if (meta) meta.textContent = "Live connection status could not be checked.";
     }
 }
 
